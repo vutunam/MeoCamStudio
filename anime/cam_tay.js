@@ -69,14 +69,14 @@ function docCam(p){let m;if(/(đeo|mang) (cặp )?kính/.test(p))return{kinh:1};
 const CAU_CAM=new RegExp('(?:^|[^\\p{L}])('+DONG_TU+')\\s+([^,.;:!?]{2,34})','giu');
 // đoán đồ từ lời kể: chỉ nhận đồ đã có trong kho
 function doanDo(s){s=s.normalize('NFC').toLowerCase().replace(/khó khăn/g,'việc khó');for(const m of s.matchAll(CAU_CAM)){const n=m[2].split(/\s+/).slice(0,6).join(' ');if(KHONG_DO.test(n))continue;let b=null,vt=99;for(const D of Object.values(VAT)){if(D.cam==='dat')continue;for(const g of D.goi){if(g.length<3&&g!=='ô')continue;const i=(' '+n+' ').indexOf(' '+g+' ');if(i>=0&&(i<vt||i===vt&&g.length>b[1])){vt=i;b=[D.id,g.length];}}}if(b&&vt<14)return b[0];}return null;}
-// dáng tay khi cầm: T tay trái hình, P tay phải hình (so với hông) - đã nới khoảng hở để đạo cụ không dính vào thân/đùi
-const CAM_TAY={mot:{P:[.25,.37,.41,.9,-.5,-.1]},hai:{T:[-.175,.31,.42,-.9,-.5,-.1],P:[.175,.31,.42,.9,-.5,-.1]},dai:{P:[.37,.27,.26,1,-.5,-.2]},xach:{P:[.36,-.03,.09,1,-.2,-.45]},keo:{P:[.39,.02,-.10,1,-.2,-.55]}};
+// dáng tay khi cầm: T tay trái hình, P tay phải hình (so với hông) — căn chuẩn khớp lòng bàn tay ôm mép ngoài đạo cụ, không bị tụt tay vào trong
+const CAM_TAY={mot:{P:[.24,.35,.43,.9,-.5,-.1]},hai:{T:[-.215,.30,.44,-.9,-.5,-.1],P:[.215,.30,.44,.9,-.5,-.1]},dai:{P:[.35,.28,.28,1,-.5,-.2]},xach:{P:[.35,-.02,.10,1,-.2,-.42]},keo:{P:[.38,.02,-.08,1,-.2,-.52]}};
 // vẽ đồ trên tay người. n.d: dáng; id: đồ
-function veCam(S,g,cam,n,B,o){const D=VAT[n.do];if(!D||D.cam==='dat')return;const V=KN.V||(KN.V=new VeVat(KN.N)),d=n.d,J=d.J,k=D.co||1,ra=(a,b)=>{const v=a.map((x,i)=>x-b[i]),l=Math.hypot(...v)||1;return a.map((x,i)=>x+v[i]/l*.06);},hp=ra(J[8],J[7]),ht=ra(J[5],J[4]);
+function veCam(S,g,cam,n,B,o){const D=VAT[n.do];if(!D||D.cam==='dat')return;const V=KN.V||(KN.V=new VeVat(KN.N)),d=n.d,J=d.J,k=D.co||1,ra=(a,b,l_=.045)=>{const v=a.map((x,i)=>x-b[i]),l=Math.hypot(...v)||1;return a.map((x,i)=>x+v[i]/l*l_);},hp=ra(J[8],J[7],D.cam==='xach'?.035:.048),ht=ra(J[5],J[4],.048);
  const off=D.off||[0,0,0];
- let goc=D.cam==='hai'?hp.map((x,i)=>(x+ht[i])/2+(i===2?.115:i===1?.025:0)):D.cam==='mot'?hp.map((x,i)=>x+(i===2?.075:i===0?.025:0)):D.cam==='xach'?hp.map((x,i)=>x+(i===0?.075:i===2?.035:0)):D.cam==='keo'?hp.map((x,i)=>x+(i===0?.095:i===2?.03:0)):hp.map((x,i)=>x+(i===0?.05:i===2?.045:0));
+ let goc=D.cam==='hai'?hp.map((x,i)=>(x+ht[i])/2+(i===2?.075:i===1?.015:0)):D.cam==='mot'?hp.map((x,i)=>x+(i===2?.055:i===0?.015:0)):D.cam==='xach'?hp.map((x,i)=>x+(i===0?.045:i===1?-.025:i===2?.02:0)):D.cam==='keo'?hp.map((x,i)=>x+(i===0?.085:i===2?.025:0)):hp.map((x,i)=>x+(i===0?.035:i===2?.04:0));
  goc=[goc[0]+off[0],goc[1]+off[1],goc[2]+off[2]];
- const w=raNgoai(d,goc),yaw=d.yaw-Math.PI,c=Math.cos(yaw),s=Math.sin(yaw),q=d.sc*k,ng=D.cam==='dai'?(n.ng??-.10):D.cam==='mot'?-.12:0,cn=Math.cos(ng),sn=Math.sin(ng),ly=D.cam==='hai'?-.22:0,cl=Math.cos(ly),sl=Math.sin(ly);
+ const w=raNgoai(d,goc),yaw=d.yaw-Math.PI,c=Math.cos(yaw),s=Math.sin(yaw),q=d.sc*k,ng=D.cam==='dai'?(n.ng??-.10):D.cam==='mot'?-.08:0,cn=Math.cos(ng),sn=Math.sin(ng),ly=D.cam==='hai'?-.10:0,cl=Math.cos(ly),sl=Math.sin(ly);
  const R=p=>{let[x,y,z]=[p[0]*cn-p[1]*sn,p[0]*sn+p[1]*cn,p[2]];[y,z]=[y*cl-z*sl,y*sl+z*cl];return[x*c+z*s,y,-x*s+z*c];},san=D.cam==='keo';const v=V.luoi(n.do);const f=p=>{const r=R(p);return[w[0]+r[0]*q,(san?d.vt[1]:w[1])+r[1]*q,w[2]+r[2]*q+(san?.12:0)];};
  const c_=V.ve(cam,v,f,R,{nguoi:KN.N.tN,phong:S&&S.P?S.P.tN:null,B,vien:(o.vien||5)*.8});if(c_)g.drawImage(c_,0,0);}
 // hình nhỏ để xem trước một đồ
