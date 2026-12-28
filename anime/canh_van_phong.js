@@ -58,7 +58,8 @@ KHO.vp_sep={ten:'Phòng sếp giám đốc',kenh:'duhoc',buoi:['nhaSang','nha'],
   for(const x of[-1.2,1.2])L.hop(x-.55,3.06,2.1,x+.55,3.10,2.35,dem?'#ffe6b0':'#ffffff',6);}};
 
 // 3. Phòng họp công ty
-KHO.vp_hop={ten:'Phòng họp công ty',kenh:'duhoc',buoi:['nhaSang','nha'],den:[0,2.95,2.4],sang:{nhaSang:1.55,nha:2.3},troi:1,loc:'sang',nui:0,thu:['truong_phong',-.8,3.1,-.25],cam:{y:1.4,z:-1.2,hor:950},cs:.65,cw:[0,1.8,5.1],hat:['bui'],
+KHO.vp_hop={ten:'Phòng họp công ty',kenh:'duhoc',buoi:['nhaSang','nha'],den:[0,2.95,2.4],sang:{nhaSang:1.55,nha:2.3},troi:1,loc:'sang',nui:0,thu:['truong_phong',-.8,3.1,-.25],cam:{y:1.4,z:-1.45,f:1240,hor:950},cs:.65,cw:[0,1.8,5.1],hat:['bui'],
+ sanKhau:{macDinh:'hop',ngoi:[{x:-.12,z:3.62,yaw:-.18},{x:.98,z:3.55,yaw:.40},{x:-1.02,z:3.55,yaw:-.42}],dung:[{x:-1.42,z:3.12,yaw:-.55}],camRong:{x:0,y:1.38,z:-1.65,f:1200,hor:960}},
  goi:['phòng họp công ty','phòng họp lớn','phòng thuyết trình','buổi họp','họp team','họp tuần','họp sếp','meeting room','phòng họp'],
  anh(g){o_(g,0,0,1200,640,'#0f172a');g.lineWidth=18;g.strokeStyle='#334155';g.strokeRect(10,10,1180,620);
   o_(g,30,30,1140,100,'#ff7f1f');cu(g,'HỌP TRIỂN KHAI KỊCH BẢN MỚI',600,80,50,'#fff','T');
@@ -68,14 +69,15 @@ KHO.vp_hop={ten:'Phòng họp công ty',kenh:'duhoc',buoi:['nhaSang','nha'],den:
   // màn chiếu TV lớn giữa tường
   L.hop(-1.55,1.25,5.12,1.55,2.65,5.18,'#1e293b');bien(L,-1.50,1.30,5.11,1.50,2.60,uv(0,0,1200,640),1,'#ffffff');
   L.hop(1.75,1.32,5.13,2.95,2.15,5.18,'#cbd5e1');bien(L,1.80,1.37,5.12,2.90,2.10,uv(1220,0,600,360),0);
-  // bàn họp đặt sát phía sau hơn để nhân vật có thể đứng thuyết trình phía trước
-  ban(L,0,4.28,2.6,.95,.72,'#d4a373');L.hop(-.35,.72,4.10,.35,.74,4.35,'#475569');voi(L,.65,.72,4.15,.045,'#38bdf8',{h:.16});voi(L,-.75,.72,4.15,.045,'#ff8c24',{h:.12});
-  for(const x of[-1.05,-.35,.35,1.05])ghe(L,x,4.85,{tua:1,c:'#2c3e50',m:0,h:.40});
+  // bàn họp ở trung tâm (z=2.85) để mọi người ngồi phía sau bàn hướng ra màn hình rõ mặt + đồ trên bàn
+  ban(L,0,2.85,2.75,.82,.68,'#d4a373');L.hop(-.38,.68,2.72,.38,.70,2.96,'#475569');voi(L,.85,.68,2.82,.042,'#38bdf8',{h:.14});voi(L,-.88,.68,2.82,.042,'#ff8c24',{h:.11});L.hop(.25,.68,2.65,.62,.70,2.92,'#fffdf4');
+  for(const x of[-1.02,0,1.02])ghe(L,x,3.62,{tua:1,c:'#2c3e50',m:0,h:.40});
   chauCay(L,-2.72,4.65,1.35);chauCay(L,2.75,4.65,1.2);
   for(const x of[-1.4,1.4])L.hop(x-.65,3.06,2.2,x+.65,3.10,2.45,dem?'#fff3d0':'#ffffff',6);}};
 
 // 4. Phòng Pantry / Nghỉ trưa
-KHO.vp_pantry={ten:'Phòng pantry nghỉ trưa',kenh:'duhoc',buoi:['nhaSang','nha'],den:[0,2.9,2.2],sang:{nhaSang:1.6,nha:2.4},troi:1,loc:'sang',nui:0,thu:['be_na',-.55,2.85,-.2],cam:{y:1.4,z:-1.1,hor:950},cs:.6,cw:[0,1.7,5.0],hat:['bui'],hoi:[[.45,1.18,4.35,1.1]],
+KHO.vp_pantry={ten:'Phòng pantry nghỉ trưa',kenh:'duhoc',buoi:['nhaSang','nha'],den:[0,2.9,2.2],sang:{nhaSang:1.6,nha:2.4},troi:1,loc:'sang',nui:0,thu:['be_na',-.55,2.85,-.2],cam:{y:1.38,z:-1.3,f:1260,hor:950},cs:.6,cw:[0,1.7,5.0],hat:['bui'],hoi:[[.45,1.18,4.35,1.1]],
+ sanKhau:{macDinh:'an_uong',ngoi:[{x:-.78,z:3.35,yaw:-.45},{x:.78,z:3.35,yaw:.45},{x:0,z:3.52,yaw:0}],camRong:{x:0,y:1.34,z:-1.45,f:1240,hor:960}},
  goi:['pantry','phòng ăn công ty','phòng nghỉ trưa','chỗ pha cà phê','khu pantry','nhà ăn công ty','phòng trà','quầy cà phê văn phòng','giờ nghỉ trưa'],
  anh(g){o_(g,0,0,1000,240,'#3f8a5a');cu(g,'GIỜ NGHỈ TRƯA · PANTRY',500,98,64,'#fff','T');cu(g,'Cà phê ngon · Tinh thần khỏe',500,180,40,'#d9f99d','T',700);
   o_(g,1020,0,500,320,'#fff8e7');cu(g,'NỘI QUY',1270,66,46,'#d8453a','T');['1. Rửa cốc sau khi uống','2. Dọn gọn hộp cơm','3. Tiết kiệm điện nước'].forEach((s,i)=>cu(g,s,1270,140+i*58,32,'#3a3048','T',700));},
@@ -89,6 +91,9 @@ KHO.vp_pantry={ten:'Phòng pantry nghỉ trưa',kenh:'duhoc',buoi:['nhaSang','nh
   for(let i=0;i<5;i++)voi(L,.85+i*.14,.95,4.45,.04,['#ff8c24','#38bdf8','#ffffff','#fb7185','#4ade80'][i],{h:.09});
   L.hop(1.85,0,4.10,2.78,1.82,4.90,'#e2e8f0',0,{b:1});L.hop(1.85,1.18,4.08,2.78,1.20,4.90,'#94a3b8'); // tủ lạnh
   chauCay(L,-2.55,4.55,1.2);chauCay(L,-2.55,2.55,.95);
+  // bàn ăn trưa nhỏ ở trung tâm phía trước ghế
+  ban(L,0,2.72,1.65,.62,.64,'#e2c096');voi(L,-.35,.64,2.70,.042,'#ff8c24',{h:.10});voi(L,.38,.64,2.72,.042,'#38bdf8',{h:.10});
+  for(const x of[-.78,.78])ghe(L,x,3.38,{tua:1,c:'#3f8a5a',m:0,h:.40});
   for(const x of[-1.3,1.3])L.hop(x-.55,2.96,2.1,x+.55,3.0,2.35,dem?'#fff3d0':'#ffffff',6);}};
 
 // 5. Sảnh lễ tân công ty
@@ -164,14 +169,17 @@ KHO.ham_xe_cty={ten:'Hầm gửi xe công ty',kenh:'duhoc',buoi:['nha','nhaSang'
   for(const x of[-1.6,1.6])L.hop(x-.65,2.85,2.2,x+.65,2.89,2.45,'#f8fafc',6);}};
 
 // 10. Quán cà phê / Trà đá vỉa hè cạnh công ty
-KHO.quan_tra_da={ten:'Quán trà đá vỉa hè',kenh:'duhoc',buoi:['sang','chieu','dem'],ngoaiTroi:1,troi:1,dx:650,thu:['hung_it',-.55,2.85,-.2],cam:{y:1.45,z:-1.5,hor:990},hat:{sang:['canh'],chieu:['canh'],dem:['dom']},den:[0,2.6,3.8],sang:{dem:2.0},quang:{dem:[[0,2.2,4.4,1.6,'255,200,110']]},
+KHO.quan_tra_da={ten:'Quán trà đá vỉa hè',kenh:'duhoc',buoi:['sang','chieu','dem'],ngoaiTroi:1,troi:1,dx:650,thu:['hung_it',-.55,2.85,-.2],cam:{y:1.35,z:-1.55,f:1250,hor:985},hat:{sang:['canh'],chieu:['canh'],dem:['dom']},den:[0,2.6,3.8],sang:{dem:2.0},quang:{dem:[[0,2.2,4.4,1.6,'255,200,110']]},
+ sanKhau:{macDinh:'quan_nuoc',ngoi:[{x:-.78,z:3.25,yaw:-.52},{x:.78,z:3.25,yaw:.52},{x:0,z:3.48,yaw:0}],camRong:{x:0,y:1.30,z:-1.65,f:1220,hor:985}},
  goi:['trà đá','quán trà đá','vỉa hè','cà phê vỉa hè','quán nước gần công ty','cổng sau công ty','ngồi trà đá','chém gió'],
  anh(g){o_(g,0,0,1200,260,'#1f8a5a');o_(g,14,14,1172,232,'#156c45');cu(g,'CÀ PHÊ · TRÀ ĐÁ',600,104,96,'#ffe08a','T');cu(g,'BÁNH MÌ · HƯỚNG DƯƠNG · NGHỈ TRƯA',600,198,42,'#fff','T',700);},
  dung(L,b){const T=b==='dem';datNen(L,'#b4b8c0',10,-1.6,14,.3);
   // tường quán phía sau
   L.hop(-4.2,0,5.2,4.2,3.1,6.2,'#e8d4b0',1);L.hop(-2.4,2.15,5.12,2.4,2.85,5.20,'#1f8a5a');bien(L,-2.36,2.19,5.11,2.36,2.81,uv(0,0,1200,260),T);
-  // bàn ghế thấp hai bên, quầy nhỏ sát tường
+  // quầy nước sát tường + bàn trà đá trung tâm có cốc trà & đĩa hướng dương để 2-3 người ngồi uống nước trò chuyện
   L.hop(-1.55,0,4.35,1.55,.84,4.95,'#a8713f',3,{b:1});voi(L,-.55,.84,4.55,.10,'#38bdf8',{h:.22});voi(L,.55,.84,4.55,.08,'#ff8c24',{h:.18});
-  ban(L,-2.1,3.9,.75,.52,.44,'#3f7fd0');ghe(L,-2.1,3.4,{c:'#e2483a',m:0,h:.28,w:.30});
-  ban(L,2.1,3.9,.75,.52,.44,'#3f7fd0');ghe(L,2.1,3.4,{c:'#e2483a',m:0,h:.28,w:.30});
+  ban(L,0,2.72,1.15,.62,.54,'#3f7fd0');
+  voi(L,-.30,.54,2.70,.042,'#bae6fd',{h:.11});voi(L,.30,.54,2.70,.042,'#bae6fd',{h:.11});voi(L,0,.54,2.68,.09,'#fef3c7',{h:.03});
+  for(const x of[-.78,.78])ghe(L,x,3.26,{c:'#e2483a',m:0,h:.36,w:.34});
+  ban(L,-2.25,4.1,.70,.48,.44,'#3f7fd0');ban(L,2.25,4.1,.70,.48,.44,'#3f7fd0');
   cayTan(L,-4.0,4.8,{h:2.6,r:1.3,s:31});cayTan(L,4.1,4.8,{h:2.7,r:1.3,s:42});}};
