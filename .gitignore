@@ -3,3 +3,8 @@ ra_thu/
 __pycache__/
 *.pyc
 job.json
+
+_test/
+tam/
+out/
+gui/

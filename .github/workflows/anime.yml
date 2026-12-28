@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       job_id:
-        description: "Mã phim"
+        description: "Mã tập phim (vd: meo_cam_01)"
         required: true
       job:
-        description: "Nội dung (JSON: script, che, nhac, giong_ke)"
+        description: "Nội dung JSON: {script, nhac, giong_ke (mặc định: Adam bựa), che}"
         required: true
 permissions:
   contents: write
@@ -50,7 +50,7 @@ jobs:
         timeout-minutes: 3
         with:
           path: ~/deb
-          key: am-deb-${{ steps.may.outputs.ban }}-v1
+          key: am-deb-${{ steps.may.outputs.ban }}-v2
       - name: Cai ffmpeg, phong chu, bo ve
         run: bash .github/cai_goi.sh
       - name: Cai thu vien
@@ -111,7 +111,7 @@ jobs:
         timeout-minutes: 3
         with:
           path: ~/deb
-          key: am-deb-${{ steps.may.outputs.ban }}-v1
+          key: am-deb-${{ steps.may.outputs.ban }}-v2
       - name: Cai ffmpeg, phong chu, bo ve
         run: |
           bash .github/cai_goi.sh
@@ -144,7 +144,7 @@ jobs:
         timeout-minutes: 3
         with:
           path: ~/deb
-          key: am-deb-${{ steps.may.outputs.ban }}-v1
+          key: am-deb-${{ steps.may.outputs.ban }}-v2
       - name: Ghep phim
         run: |
           bash .github/cai_goi.sh

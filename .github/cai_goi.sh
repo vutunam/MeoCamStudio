@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Cài ffmpeg, phông chữ, bộ vẽ Mesa cho máy dựng anime.
 # Gói tải về được cất ở ~/deb (actions/cache) để các máy sau khỏi tải lại. Mọi bước đều có giờ giới hạn, vì kho Ubuntu đôi khi treo hàng chục phút.
-GOI="ffmpeg fonts-noto-cjk mesa-vulkan-drivers libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri"
-du_goi() { command -v ffmpeg >/dev/null && ls /usr/share/vulkan/icd.d/lvp_icd*.json >/dev/null 2>&1 && fc-list 2>/dev/null | grep -qi "noto sans cjk"; }
+GOI="ffmpeg mesa-vulkan-drivers libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri"
+du_goi() { command -v ffmpeg >/dev/null && ls /usr/share/vulkan/icd.d/lvp_icd*.json >/dev/null 2>&1; }
 export DEBIAN_FRONTEND=noninteractive; T0=$SECONDS; mkdir -p ~/deb/partial
 if ls ~/deb/*.deb >/dev/null 2>&1; then
   sudo timeout -k 5 120 dpkg -i ~/deb/*.deb >/dev/null 2>&1

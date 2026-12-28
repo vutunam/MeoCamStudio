@@ -1,14 +1,14 @@
-// QUÁN MÌ BÒ ĐÀI LOAN, TỐI MƯA
-const FTQ='"Noto Sans CJK TC","Noto Sans TC","Noto Sans CJK SC",sans-serif';
+// QUÁN PHỞ & MÌ NGON, TỐI MƯA
+const FTQ='T,sans-serif';
 function atlQuan(){const c=cvs(2048,2048),g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';
  // bảng tên quán
- g.fillStyle='#8e1f22';g.fillRect(0,0,1500,330);g.lineWidth=16;g.strokeStyle='#f0c25a';g.strokeRect(22,22,1456,286);g.fillStyle='#ffe08a';g.font=`900 210px ${FTQ}`;g.fillText('阿明牛肉麵',750,172);
- // thẻ gỗ thực đơn: chữ dọc
- [['牛肉麵','150'],['滷肉飯','40'],['水餃','60'],['貢丸湯','35'],['燙青菜','50'],['酸辣湯','45']].forEach(([a,b],i)=>{const x=i*200;g.fillStyle='#f1dcae';g.fillRect(x,350,190,560);g.strokeStyle='#8a5a30';g.lineWidth=12;g.strokeRect(x+8,358,174,544);g.fillStyle='#2f1c1c';g.font=`900 112px ${FTQ}`;[...a].forEach((k,j)=>g.fillText(k,x+95,440+j*124));g.fillStyle='#c5302a';g.font='900 74px T';g.fillText(b,x+95,836);});
+ g.fillStyle='#8e1f22';g.fillRect(0,0,1500,330);g.lineWidth=16;g.strokeStyle='#f0c25a';g.strokeRect(22,22,1456,286);g.fillStyle='#ffe08a';g.font='900 132px T';g.fillText('QUÁN PHỞ & MÌ NGON',750,172);
+ // thẻ gỗ thực đơn
+ [['PHỞ BÒ','45K'],['CƠM TẤM','40K'],['MÌ TRỘN','35K'],['BÚN CHẢ','45K'],['RAU XÀO','25K'],['CANH','20K']].forEach(([a,b],i)=>{const x=i*200;g.fillStyle='#f1dcae';g.fillRect(x,350,190,560);g.strokeStyle='#8a5a30';g.lineWidth=12;g.strokeRect(x+8,358,174,544);g.fillStyle='#2f1c1c';g.font='900 44px T';a.split(' ').forEach((k,j)=>g.fillText(k,x+95,460+j*120));g.fillStyle='#c5302a';g.font='900 64px T';g.fillText(b,x+95,826);});
  // bảng đen
- g.fillStyle='#23403a';g.fillRect(0,930,800,560);g.strokeStyle='#a8713f';g.lineWidth=26;g.strokeRect(13,943,774,534);g.fillStyle='#f6f3e4';g.font=`900 88px ${FTQ}`;g.fillText('今日特餐',400,1040);g.font=`900 84px ${FTQ}`;g.fillStyle='#ffd98a';g.fillText('學生九折',400,1165);g.fillStyle='#f6f3e4';g.fillText('免費加麵',400,1285);g.strokeStyle='#ff9f8a';g.lineWidth=8;g.beginPath();g.moveTo(180,1360);g.quadraticCurveTo(400,1400,620,1352);g.stroke();
+ g.fillStyle='#23403a';g.fillRect(0,930,800,560);g.strokeStyle='#a8713f';g.lineWidth=26;g.strokeRect(13,943,774,534);g.fillStyle='#f6f3e4';g.font='900 64px T';g.fillText('MÓN NGON HÔM NAY',400,1040);g.font='900 58px T';g.fillStyle='#ffd98a';g.fillText('GIẢM 10% NV VĂN PHÒNG',400,1165);g.fillStyle='#f6f3e4';g.fillText('THÊM BÚN MIỄN PHÍ',400,1285);g.strokeStyle='#ff9f8a';g.lineWidth=8;g.beginPath();g.moveTo(180,1360);g.quadraticCurveTo(400,1400,620,1352);g.stroke();
  // chai tương
- g.fillStyle='#c5302a';g.fillRect(820,930,200,260);g.fillStyle='#ffe9b8';g.fillRect(820,990,200,130);g.fillStyle='#c5302a';g.font=`900 84px ${FTQ}`;g.fillText('辣',920,1058);return c;}
+ g.fillStyle='#c5302a';g.fillRect(820,930,200,260);g.fillStyle='#ffe9b8';g.fillRect(820,990,200,130);g.fillStyle='#c5302a';g.font='900 62px T';g.fillText('CAY',920,1058);return c;}
 const DEN_Q=[-.05,2.22,2.55];
 function luoiQuan(){const L=new Luoi(),x0=-2.2,x1=2.2,Z=4.7,H_=3.1,W1='#d8c3a0',W2='#a9c4b4';
  // tường sau có cửa ra phố bên trái

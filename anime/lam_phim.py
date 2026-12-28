@@ -18,15 +18,20 @@ def mo(p):
     try: b = p.chromium.launch(args=a, env=mt)
     except Exception: b = p.chromium.launch(args=a, env=mt, channel='chrome')
     pg = b.new_page(); pg.set_default_timeout(0); loi = []; pg.on('pageerror', lambda e: loi.append(str(e))); pg.goto(f'file://{O}/phim.html'); pg.evaluate('san()'); return b, pg, loi
-DOC = "([s,o])=>{window.kb=docKB(s,o);return{ten:kb.ten,kieu:kb.kieu,nhac:kb.nhac,loi:kb.loi,bao:kb.bao,bai:kb.bai,canh:kb.canh.length}}"
-def tuy(job): return {'kieu': job.get('che', ''), 'giongKe': job.get('giong_ke') or None}
+DOC = "([s,o])=>{window.kb=docKB(s,o);return{ten:kb.ten,kieu:kb.kieu,nhac:kb.nhac,loi:kb.loi,bao:kb.bao,bai:kb.bai,canh:kb.canh.length,tom_tat:kb.canh.map((c,i)=>({so:i+1,id:c.id,ten:(KHO[c.id]||{}).ten||c.id,buoi:c.b,vai:c.ds,so_cau:c.muc.filter(x=>x.i!==undefined).length,gioi_thieu:c.muc.filter(x=>x.k==='gioi_thieu'||x.gioiThieu).length}))}}"
+def tuy(job): return {'kieu': job.get('che', ''), 'giongKe': job.get('giong_ke') or 'Adam bựa'}
 def nhanh(x, k, sr): return np.frombuffer(subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-af', f'atempo={k}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stdout, np.float32).copy()
 def giong(job, tam):
     import dung_phim as D
     t0 = time.time(); os.makedirs(tam, exist_ok=True)
     with sync_playwright() as p:
-        b, pg, loi = mo(p); kb = pg.evaluate(DOC, [job['script'], tuy(job)]); log('Phim:', kb['ten'], len(kb['loi']), 'câu. Lưu ý:', kb['bao'], loi)
-        if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem kịch bản mẫu.')
+        b, pg, loi = mo(p); kb = pg.evaluate(DOC, [job['script'], tuy(job)]); log('Phim:', kb['ten'], '| Kiểu:', kb['kieu'], '| Câu:', len(kb['loi']), '| Cảnh:', kb['canh'])
+        for c in kb.get('tom_tat', []):
+            gt = f" | giới thiệu: {c['gioi_thieu']}" if c.get('gioi_thieu') else ''
+            log(f"  [Cảnh {c['so']}] {c['ten']} ({c['id']}, {c['buoi']}) | vai: {', '.join(c['vai'])} | {c['so_cau']} câu{gt}")
+        if kb['bao']: log('Lưu ý kịch bản:', kb['bao'])
+        if loi: log('Lỗi JS:', loi)
+        if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem QUY_TAC_SCRIPT.md.')
         G, kt = D.doc_giong(kb['loi'], tam)
         if kb['kieu'] == 'ke': G = [nhanh(x, 1.08, D.SR) for x in G]
         dai = [round(len(x) / D.SR, 3) for x in G]; tl = pg.evaluate("d=>{const t=dungKB(kb,d);return{T:t.T,noi:t.noi,am:t.am,shots:t.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co})),canh:t.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb}))}}", dai)
@@ -39,12 +44,19 @@ def giong(job, tam):
     log(f"Tiếng xong sau {time.time() - t0:.0f}s, phim {tl['T']:.1f}s, chia {n} khúc"); return n
 def canh_treo():
     # trình duyệt đôi khi đứng im mãi: quá lâu không ra hình mới thì tự thoát để máy vẽ lại khúc này
-    m = [time.time(), 150]
+    m = [time.time(), 180]
     def f():
         while True:
             time.sleep(3)
             if time.time() - m[0] > m[1]: log(f'Bị treo {m[1]} giây, bỏ lượt này'); os._exit(3)
     threading.Thread(target=f, daemon=True).start(); return m
+def doc_job(path):
+    raw = open(path, encoding='utf-8-sig').read()
+    try:
+        j = json.loads(raw, strict=False)
+        if isinstance(j, dict) and 'script' in j: return j
+    except Exception: pass
+    return {'script': raw}
 def phan(tam, k):
     nhip = canh_treo()
     d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); a, c = d['moc'][k], d['moc'][k + 1]; ra = f'{tam}/hinh_{k:03d}.mp4'; t0 = time.time()
@@ -52,9 +64,9 @@ def phan(tam, k):
         b, pg, loi = mo(p); pg.evaluate(DOC, [d['job']['script'], tuy(d['job'])]); pg.evaluate('([d,e])=>{dungKB(kb,d);ENV_=e}', [d['dai'], d['env']])
         f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', ra + '.t.mp4'], stdin=subprocess.PIPE)
         for i in range(a, c):
-            f.stdin.write(base64.b64decode(pg.evaluate("t=>veKB(t).toDataURL('image/jpeg',.93)", i / FPS).split(',')[1])); nhip[:] = [time.time(), 45]
+            f.stdin.write(base64.b64decode(pg.evaluate("t=>veKB(t).toDataURL('image/jpeg',.93)", i / FPS).split(',')[1])); nhip[:] = [time.time(), 90]
             if (i - a) % 24 == 0: log(f'khúc {k}: {i - a}/{c - a} ({time.time() - t0:.0f}s)')
-        nhip[:] = [time.time(), 150]; f.stdin.close(); assert f.wait() == 0 and not loi, loi
+        nhip[:] = [time.time(), 180]; f.stdin.close(); assert f.wait() == 0 and not loi, loi
     os.rename(ra + '.t.mp4', ra)
 def ghep(tam, out):
     d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); os.makedirs(out, exist_ok=True); n = len(d['moc']) - 1; thieu = [k for k in range(n) if not os.path.exists(f'{tam}/hinh_{k:03d}.mp4')]
@@ -71,19 +83,19 @@ def xem(job, out):
     with sync_playwright() as p:
         b, pg, loi = mo(p); k = pg.evaluate(XEM, [job['script'], tuy(job), 0])
         if not k: return ghi(out, {'ok': False, 'error': 'Kịch bản chưa có câu nào để đọc.'})
-        for i in range(k['tong']): pg.evaluate(XEM1, i); nhip[:] = [time.time(), 60]
+        for i in range(k['tong']): pg.evaluate(XEM1, i); nhip[:] = [time.time(), 90]
         open(f'{out}/xem.jpg', 'wb').write(base64.b64decode(pg.evaluate("()=>XT.a.toDataURL('image/jpeg',.84)").split(',')[1])); assert not loi, loi
     ghi(out, {'ok': True, **k}); log(f"Vẽ thử {k['tong']} hình: {time.time() - t0:.0f}s")
 def ghi(out, info): os.makedirs(out, exist_ok=True); json.dump(info, open(f'{out}/info.json', 'w', encoding='utf-8'), ensure_ascii=False)
 def loi_(e): traceback.print_exc(); return {'ok': False, 'loai': 'anime', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy gửi dòng này cho Claude: ') + str(e)[:400]}
 if __name__ == '__main__':
     A = sys.argv[1:]
-    if A[0] == '--xem': xem(json.load(open(A[1], encoding='utf-8')), A[2]); sys.exit()
+    if A[0] == '--xem': xem(doc_job(A[1]), A[2]); sys.exit()
     if A[0] == '--phan': phan(A[1], int(A[2])); sys.exit()
     try:
-        if A[0] == '--giong': giong(json.load(open(A[1], encoding='utf-8')), A[2]); sys.exit()
+        if A[0] == '--giong': giong(doc_job(A[1]), A[2]); sys.exit()
         if A[0] == '--ghep': ghi(A[2], ghep(A[1], A[2])); sys.exit()
-        job = json.load(open(A[0], encoding='utf-8')) if A[0].endswith('.json') else {'script': open(A[0], encoding='utf-8').read(), 'che': A[2] if len(A) > 2 else ''}; out = A[1]; tam = f'{out}/_tam'
+        job = doc_job(A[0]) if A[0].endswith('.json') else {'script': open(A[0], encoding='utf-8-sig').read(), 'che': A[2] if len(A) > 2 else ''}; out = A[1]; tam = f'{out}/_tam'
         for k in range(giong(job, tam)): phan(tam, k)
         ghi(out, ghep(tam, out))
     except Exception as e:

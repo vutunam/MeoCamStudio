@@ -1,8 +1,8 @@
 // Cảnh thêm: phòng giặt chung, nhà bà chủ nhà
 KHO.phong_giat={ten:'Phòng giặt đồ',kenh:'duhoc',buoi:['nhaSang'],den:[0,2.75,2.2],sang:1.7,troi:1,loc:'dem',nui:0,thu:['nam',-.45,2.75,-.2],cam:{y:1.38},cs:.7,cw:[-2.1,1.7,5],hat:['bui'],
- anh(g){o_(g,0,0,1400,220,'#1f8fa8');o_(g,0,186,1400,20,'#ffd35a');cu(g,'自助洗衣  GIẶT TỰ ĐỘNG',700,98,100,'#fff',`T,${FTQ}`);
+ anh(g){o_(g,0,0,1400,220,'#1f8fa8');o_(g,0,186,1400,20,'#ffd35a');cu(g,'GIẶT TỰ ĐỘNG 24H',700,98,96,'#fff','T');
   o_(g,0,240,460,620,'#fff');o_(g,0,240,460,110,'#e2483a');cu(g,'CÁCH DÙNG',230,297,60);['1. Bỏ đồ vào','2. Đóng cửa','3. Bỏ xu','4. Bấm nút'].forEach((s,i)=>cu(g,s,230,430+i*105,50,'#2a2c40','T',700));
-  for(let i=0;i<4;i++){const x=480+i*150;o_(g,x,240,140,200,['#3f8fd0','#e87aa0','#4caf6a','#f0a030'][i]);o_(g,x+14,300,112,86,'#fff');cu(g,['洗衣','柔軟','潔白','清香'][i],x+70,345,44,['#1f56a8','#b03a6a','#2a6a3a','#a85a10'][i],FTQ);}
+  for(let i=0;i<4;i++){const x=480+i*150;o_(g,x,240,140,200,['#3f8fd0','#e87aa0','#4caf6a','#f0a030'][i]);o_(g,x+14,300,112,86,'#fff');cu(g,['GIẶT','XẢ','TRẮNG','THƠM'][i],x+70,345,28,['#1f56a8','#b03a6a','#2a6a3a','#a85a10'][i],'T');}
   o_(g,480,470,420,170,'#1a2230');cu(g,'0:35',690,560,130,'#7dff9a');o_(g,480,660,420,170,'#1a2230');cu(g,'E - 3',690,750,120,'#ff6a5a');},
  dung(L){phongHop(L,{x:2.7,z:5,h:3.0,t:'#e6f1f2',s:'#cfdde0',sm:.3,tr_:'#f4f8f8',c:[-2.45,1.15,-1.35,2.15]});for(const x of[-2.47,-1.92,-1.38])L.hop(x,1.15,4.98,x+.05,2.15,5.06,'#8fa4b0');L.hop(-2.55,1.09,4.9,-1.25,1.15,5.1,'#c8d4d8');
   L.hop(-2.7,.95,4.975,2.7,1.05,5,'#1f8fa8');for(const[a,b]of[[-2.7,-2.675],[2.675,2.7]])L.hop(a,.95,-1,b,1.05,5,'#1f8fa8');L.hop(-1.05,2.36,4.93,2.45,2.86,5,'#1f8fa8');bien(L,-1.03,2.38,4.92,2.43,2.84,uv(0,0,1400,220),1,'#f4ffff');
@@ -19,7 +19,7 @@ KHO.phong_giat={ten:'Phòng giặt đồ',kenh:'duhoc',buoi:['nhaSang'],den:[0,2
   L.ong([-2.6,2.52,3.6],[-1.15,2.52,3.6],.012,.012,'#8b98a4',0,6);[['#f5f2e6',-2.35],['#ffb3c6',-1.98],['#7fb4d8',-1.62]].forEach(([c,x])=>{L.vai(x-.14,x+.14,2.05,2.48,3.6,.012,1.4,c);L.hop(x-.24,2.32,3.59,x+.24,2.47,3.61,c);});
   for(const x of[-1.3,1.2])L.hop(x-.6,2.96,2.0,x+.6,3.0,2.26,'#ffffff',6);chauCay(L,-2.35,4.72,.7);}};
 KHO.nha_ba_chu={ten:'Nhà bà chủ, phòng khách',kenh:'duhoc',buoi:['nha'],den:[.75,2.7,1.5],sang:2.5,troi:1,loc:'dem',nui:0,cam:{y:1.38},cs:.5,cw:[2.0,1.6,4.9],thu:['ba_chu',.1,2.75,-.1],hat:['bui'],hoi:[[-.62,.62,2.95,.8]],quang:[[.15,2.4,2.7,1.2,'255,205,130',.4],[-2.05,1.32,3.9,.7,'255,190,100',.5]],
- anh(g){o_(g,0,0,420,900,'#e9d8b0');o_(g,30,60,360,780,'#fdf8ea');cu(g,'平',210,230,210,'#2a1c22',FTQ);cu(g,'安',210,450,210,'#2a1c22',FTQ);cu(g,'喜樂',210,680,130,'#b5322c',FTQ);
+ anh(g){o_(g,0,0,420,900,'#e9d8b0');o_(g,30,60,360,780,'#fdf8ea');cu(g,'BÌNH',210,230,108,'#2a1c22','T');cu(g,'AN',210,450,124,'#2a1c22','T');cu(g,'VUI VẺ',210,680,78,'#b5322c','T');
   o_(g,440,0,520,680,'#fff');o_(g,440,0,520,170,'#c8362c');cu(g,'12',700,88,120);g.strokeStyle='#d8d0c4';g.lineWidth=4;for(let i=0;i<31;i++)cu(g,String(i+1),480+(i%7)*73,240+(i/7|0)*85,40,i%7===6?'#c8362c':'#4a3b4a','T',700);
   o_(g,980,0,520,360,'#8a5a30');o_(g,1010,30,460,300,'#bcd8e8');[['#c24a54',1120],['#3f6fb0',1240],['#e8b45a',1360]].forEach(([c,x])=>{o_(g,x-55,215,110,115,c);g.fillStyle='#f3c7a2';g.beginPath();g.ellipse(x,165,44,52,0,0,7);g.fill();g.fillStyle='#2a1c22';g.beginPath();g.ellipse(x,132,48,32,0,0,7);g.fill();});
   g.fillStyle='#fffdf5';g.beginPath();g.arc(1180,620,200,0,7);g.fill();g.lineWidth=26;g.strokeStyle='#7a4630';g.stroke();for(let i=0;i<12;i++){const a=i*.5236;g.fillStyle='#3a2430';g.beginPath();g.arc(1180+Math.sin(a)*150,620-Math.cos(a)*150,i%3?9:17,0,7);g.fill();}g.lineCap='round';g.lineWidth=18;g.strokeStyle='#3a2430';g.beginPath();g.moveTo(1180,620);g.lineTo(1115,560);g.moveTo(1180,620);g.lineTo(1255,500);g.stroke();},
