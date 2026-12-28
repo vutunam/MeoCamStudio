@@ -34,6 +34,12 @@ Mỗi dòng là **một lệnh** độc lập:
 | `KỂ: <nội_dung> \| NỔI BẬT: <vai> [(cảm xúc, cử chỉ)]` | Lời kể nhấn mạnh 1 nhân vật với tia sáng & sao |
 | `KỂ: <nội_dung> \| GIỚI THIỆU: <vai> [(cảm xúc, cử chỉ)] [\| <chức_danh>]` | Lời kể kèm hào quang xoay, sao lấp lánh và bảng tên Anime |
 | `KỂ: <nội_dung> \| XOÁY: <chữ>` | Lời kể kèm chuyển cảnh xoáy chữ |
+| `HOOK: <tiêu_đề> [\| <phụ_đề>]` | **Mở đầu giữ chân (0–3s)**: tia sáng + rung máy + nhãn nổi `CHUYỆN LẠ VĂN PHÒNG` (dùng được sau `KỂ: ... \| HOOK: ...`) |
+| `LUẬT: <luật_lạ_của_tập>` / `LUẬT: TẮT` | **Thẻ Luật Công Ty** đóng dấu đỏ `BẮT BUỘC` + tự động ghim thanh `LUẬT` ở trên màn hình suốt tập (dùng `LUẬT: TẮT` để ẩn) |
+| `GIẤY: <tiêu_đề> \| <nội_dung> [\| <con_dấu>]` | **Tờ giấy / hợp đồng / thông báo** chạy chữ dần + ký tay + đập dấu đỏ (`ĐÃ KÝ`, `PHẢI LÀM`, `CHỐT ĐƠN`...; alias: `THÔNG BÁO:`, dùng được sau `KỂ: ... \| GIẤY: ...`) |
+| `TWIST: <chữ_lật_kèo>` | **Cú lật kèo kịch tính**: chớp màn hình + rung mạnh + tia tốc độ + chữ lớn (alias: `BẤT NGỜ:`, dùng được sau `KỂ: ... \| TWIST: ...`) |
+| `RUNG:` / `RUNG: mạnh` | Tạo rung máy + chớp sáng tức thì trên khung hình hiện tại |
+| `ĐẾM NGƯỢC: <nhãn>` | Đếm ngược `3 → 2 → 1` kèm tiếng `tách` tăng kịch tính |
 | `<Tên vai> (<cảm xúc, cử chỉ>): <lời thoại>` | Thoại trực tiếp của nhân vật bằng giọng riêng của vai đó |
 | `[<Tên vai>: <cử chỉ, cảm xúc>]` | Hành động không thoại |
 | `GIỚI THIỆU: <vai> [(cảm xúc, cử chỉ)] [\| <chức_danh>]` | Cảnh giới thiệu nhân vật riêng (hào quang + sao + bảng tên Anime) |
@@ -45,7 +51,14 @@ Mỗi dòng là **một lệnh** độc lập:
 | `BẢNG: <tiêu_đề> [\| ghi chú: <nội_dung>]` | Mở bảng số liệu (các dòng sau viết `+ <mục> = <giá trị>`) |
 | `KẾT: <dòng_1> [\| <dòng_2> \| <dòng_3>]` | Màn hình kết thúc |
 
-### 1.3. Ràng buộc kỹ thuật
+### 1.3. Khung nhịp giữ chân chuẩn cho dạng video "Ở cái văn phòng này..."
+1. **0–3 giây (Hook):** Mở ngay bằng `HOOK:` hoặc `KỂ: ... | HOOK:` nêu thẳng điều kỳ lạ/hấp dẫn nhất, không chào hỏi dài dòng.
+2. **Thiết lập luật chơi:** Dùng `LUẬT:` để đóng dấu và ghim quy tắc xuyên suốt lên đầu màn hình (giúp người xem lướt ngang hiểu ngay bối cảnh).
+3. **Leo thang tình huống & Điểm nhấn:** Kết hợp thoại ngắn ≤ 25 từ, `GIỚI THIỆU:` nhân vật chủ chốt, `GIẤY:` khi có giấy tờ/quyết định/kèo ghi chép, `RUNG:` / `HIỆU ỨNG:` cho phản ứng hài.
+4. **Cú lật kèo & Kết mở:** Dùng `ĐẾM NGƯỢC:` + `TWIST:` ở cao trào, chốt bằng `KẾT:` đặt câu hỏi kích thích bình luận.
+*(Khi kịch bản có `HOOK:`, `LUẬT:`, `GIẤY:`, `TWIST:` hoặc `ĐẾM NGƯỢC:`, hệ thống tự kích hoạt **nhịp cắt nhanh** giảm khoảng lặng giữa các câu còn `0.10s` và tự thêm tia tốc độ ở cận cảnh cảm xúc mạnh `tức`/`sốc`/`mừng rỡ`.)*
+
+### 1.4. Ràng buộc kỹ thuật
 - Mỗi câu `KỂ:` hoặc câu thoại nên **≤ 25–30 từ**.
 - Tối đa **3 nhân vật** đứng cùng một khung hình để bố cục thoáng và không chật.
 - Không dùng từ khóa/biển hiệu tiếng Trung Quốc hoặc Đài Loan.
@@ -220,6 +233,12 @@ Dùng trong ngoặc bằng động từ + tên đồ (ví dụ `cầm laptop`, `
 
 ## 8. Danh sách Hiệu ứng (`HIỆU ỨNG:` & lệnh đặc biệt)
 
+- **`HOOK: <tiêu đề> [| <phụ đề>]`** — Màn hình Hook mở đầu giữ chân 0–3s (tia sáng + rung máy + nhãn nổi).
+- **`LUẬT: <nội dung>`** — Thẻ nội quy đóng dấu đỏ `BẮT BUỘC` + tự động ghim thanh `LUẬT` ở trên màn hình (`LUẬT: TẮT` để ẩn).
+- **`GIẤY: <tiêu đề> | <nội dung> [| <con dấu>]`** (hoặc `THÔNG BÁO:`) — Tờ giấy/clipboard viết chữ dần + nét chữ ký + đóng dấu đỏ.
+- **`TWIST: <chữ>`** (hoặc `BẤT NGỜ:`) — Cú lật kèo (chớp trắng + rung mạnh + tia tốc độ đỏ vàng).
+- **`RUNG:`** / **`RUNG: mạnh`** — Rung khung hình + chớp sáng tạo lực nhấn.
+- **`ĐẾM NGƯỢC: <nhãn>`** — Hiệu ứng đếm ngược `3 → 2 → 1` tạo căng thẳng.
 - **`GIỚI THIỆU: <vai> [(cảm xúc, cử chỉ)] | <chức danh>`** — Sóng xung kích ánh sáng + hào quang kép xoay theo màu vai + sao 4 cánh lấp lánh + bảng tên Anime trượt vào.
 - **`NỔI BẬT: <vai> [(cảm xúc, cử chỉ)]`** — Tia sáng tập trung + sao lấp lánh quanh 1 nhân vật.
 - **`HIỆU ỨNG:`** `lấp lánh` · `sốc` · `tim` · `giận` · `ý tưởng` · `mồ hôi` · `chóng mặt` (sao xoay quanh đầu) · `buồn nôn` (bong bóng xanh).
