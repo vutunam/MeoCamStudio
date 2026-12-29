@@ -35,7 +35,7 @@ function makeCtx() {
     const code = fs.readFileSync(path.join(ROOT, f), 'utf8');
     vm.runInContext(code, ctx, { filename: f });
   }
-  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, BIA_CFG, BIA_BO_CUC, BIA_TYPO_STYLES, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, dien_, tuThe, scaleCua, vePhuDeKaraoke, phanTichBia, rutGonTieuDe, chamDiemUngVien, taoBiaDaoDien, biaKB, getBiaInfo:()=>window.BIA_INFO, stubRender:()=>{layCanh=()=>({b:"nhaSang",P:{}});veCanh=()=>{};}})', ctx);
+  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, BIA_CFG, BIA_BO_CUC, BIA_TYPO_STYLES, SAFE_916, kiemTraAnToan916, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, dien_, tuThe, scaleCua, vePhuDeKaraoke, phanTichBia, rutGonTieuDe, chamDiemUngVien, taoBiaDaoDien, biaKB, getBiaInfo:()=>window.BIA_INFO, stubRender:()=>{layCanh=()=>({b:"nhaSang",P:{}});veCanh=()=>{};}})', ctx);
 }
 
 const ctx = makeCtx();
@@ -372,6 +372,38 @@ check('Dynamic multi-character staging: 1 to 12 characters, no truncation & mult
       assert.ok(tl.shots.some(sh => sh.k === 'can' || sh.k === 'trung' || sh.k === 'hai_nguoi'), 'Nhóm đông phải tự chuyển multi-shot cận/trung');
     }
   }
+});
+
+// 17. Portrait 9:16 cinematic camera (low/high/behind/action), shout wave, sequential choreography & safety zone check
+check('Portrait 9:16 cinema: low/high/action cams, shout wave, choreography & safe zone', () => {
+  assert.equal(ctx.SAFE_916.w, 1080);
+  assert.equal(ctx.SAFE_916.h, 1920);
+  assert.ok(ctx.CUCHI['hét'] && ctx.CUCHI['chạy tới']);
+  const s = `TÊN: Test điện ảnh 9:16
+VAI: Méo Cam = meo_cam; Hùng IT = hung_it
+CẢNH: ngoài công ty, sáng | Méo Cam, Hùng IT
+MÁY: góc thấp | Méo Cam
+Méo Cam (hét): Chạy ngay đi mọi người ơi!
+HIỆU ỨNG: sóng âm
+MÁY: góc cao | Hùng IT
+HÀNH ĐỘNG: Hùng IT | đẩy -> đá -> vấp ngã
+MÁY: sau lưng | Méo Cam
+Hùng IT (sốc): Ối giời ơi ngã rồi!`;
+  const kb = ctx.docKB(s);
+  const tl = ctx.dungKB(kb, kb.loi.map(() => 2.0));
+  const c0 = tl.canh[0], P = Object.values(c0.P);
+  const camLow = ctx.mayQuay(tl.shots.find(x => x.k === 'goc_thap'), c0, ctx.KHO[c0.id], P, tl.shots[0].t0 + 0.1);
+  const camHigh = ctx.mayQuay(tl.shots.find(x => x.k === 'goc_cao'), c0, ctx.KHO[c0.id], P, tl.shots[0].t0 + 0.1);
+  assert.ok(camLow.y < 1.0 && camHigh.y > 1.7, `Góc thấp (${camLow.y}) và góc cao (${camHigh.y}) phải khác biệt rõ`);
+  assert.ok(tl.shots.some(x => x.fx === 'song_am'), 'Hiệu ứng sóng âm phải được gắn vào timeline');
+  // Chuỗi HÀNH ĐỘNG phải có timestamp tăng dần, không đè cùng mốc thời gian
+  const evs = c0.P['Hùng IT'].ev.filter(e => e.cu.some(k => ['đẩy', 'đá', 'vấp ngã'].includes(k)));
+  assert.equal(evs.length, 3);
+  assert.ok(evs[1].t > evs[0].t && evs[2].t > evs[1].t, 'Các bước trong HÀNH ĐỘNG phải nối tiếp theo thời gian');
+  // Safety zone check 9:16 với đúng vị trí thật của nhân vật đang quay
+  const pMeo = c0.P['Méo Cam'];
+  const safe = ctx.kiemTraAnToan916(camLow, [{ d: { vt: [pMeo.cho.x, 0, pMeo.cho.z], sc: 1 } }], true);
+  assert.equal(safe.ok, true, `Vùng an toàn 9:16 báo lỗi: ${safe.canhBao.join(', ')}`);
 });
 
 console.log(`PASS (${passed.length}/${passed.length}):\n- ${passed.join('\n- ')}`);
