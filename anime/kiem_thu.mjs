@@ -438,8 +438,11 @@ Méo Cam (cười): Chốt đơn nghỉ sớm!`;
   const dungSau = pHop.filter(p => !p.tuNgoi && p.ten !== 'Sếp Hoàng');
   assert.ok(dungSau.length >= 2, 'Phải có người đứng hàng sau trong phòng họp 6 người');
   for (const p of dungSau) assert.ok(p.cho.z >= 4.1, `${p.ten} đứng quá sát ghế (z=${p.cho.z})`);
-  // 2. Sếp Hoàng phóng to khi đang ngồi phải tự đứng dậy
+  // 2. Sếp Hoàng phóng to khi đang ngồi phải tự đứng dậy; Hùng IT thu nhỏ khi đang ngồi phải giữ gốc mặt ghế (y > 0)
   assert.equal(tl.canh[0].P['Sếp Hoàng'].tuNgoi, 0, 'Sếp Hoàng phóng to phải đứng dậy tránh xuyên bàn');
+  const pHungHop = tl.canh[0].P['Hùng IT'], tHungSmall = tl.canh[0].t1 - 0.1;
+  const poseHungSmall = ctx.tuThe(ctx.dien_(pHungHop, tHungSmall, pHop, 0), tHungSmall);
+  assert.ok(poseHungSmall.y > 0.15, `Người ngồi bị thu nhỏ phải nâng y giữ gốc mặt ghế (y=${poseHungSmall.y})`);
   // 3. Quán trà đá: Hùng IT là người nhận TRAO nên không được cầm sẵn ly_cafe từ đầu cảnh
   const pHungTra = tl.canh[1].P['Hùng IT'];
   assert.ok(!pHungTra.vat.some(v => v[0] < tl.canh[1].t0 && v[1] === 'ly_cafe'), 'Hùng IT không được cầm sẵn ly cà phê trước khi TRAO');
