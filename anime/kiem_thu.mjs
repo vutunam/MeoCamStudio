@@ -35,7 +35,7 @@ function makeCtx() {
     const code = fs.readFileSync(path.join(ROOT, f), 'utf8');
     vm.runInContext(code, ctx, { filename: f });
   }
-  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, BIA_CFG, BIA_BO_CUC, BIA_TYPO_STYLES, SAFE_916, kiemTraAnToan916, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, tachChongDe, dien_, tuThe, scaleCua, vePhuDeKaraoke, phanTichBia, rutGonTieuDe, chamDiemUngVien, taoBiaDaoDien, biaKB, getBiaInfo:()=>window.BIA_INFO, stubRender:()=>{layCanh=()=>({b:"nhaSang",P:{}});veCanh=()=>{};}})', ctx);
+  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, BIA_CFG, BIA_BO_CUC, BIA_TYPO_STYLES, SAFE_916, RENDER_PROFILES, datCauHinhRender, layCauHinhRender, bienDichIR, kiemDinhKB, ANIM_LAYERS, phaHanhDong, kiemTraTamVoi, taoQuanLyVat, vatChuyenDong, DOI_TUONG_TRANG_THAI, taoTrangThaiMoiTruong, chuyenTrangThaiDoiTuong, timDuongDi, chonGocMayDaoDien, kiemTraAnToan916, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, tachChongDe, dien_, tuThe, scaleCua, vePhuDeKaraoke, phanTichBia, rutGonTieuDe, chamDiemUngVien, taoBiaDaoDien, biaKB, getBiaInfo:()=>window.BIA_INFO, stubRender:()=>{layCanh=()=>({b:"nhaSang",P:{}});veCanh=()=>{};}})', ctx);
 }
 
 const ctx = makeCtx();
@@ -466,6 +466,144 @@ Méo Cam (cười): Chốt đơn nghỉ sớm!`;
   const cSep = infoBia.chars.find(x => x.ten === 'Sếp Hoàng');
   assert.ok(!cMeo || (cMeo.prop !== 'am_tra' && cMeo.prop !== 'xung_xoi'), `Méo Cam bị gán nhầm đạo cụ: ${cMeo?.prop}`);
   assert.ok(!cSep || (cSep.prop !== 'am_tra' && cSep.prop !== 'xung_xoi'), `Sếp Hoàng bị gán nhầm đạo cụ: ${cSep?.prop}`);
+});
+
+// 19. Typed Story IR & Strict Script Validation (Workstream Phase 1)
+check('Typed Story IR schema, shared render config & strict script validation', () => {
+  const cfgProd = ctx.datCauHinhRender({ quality_profile: 'production' });
+  assert.equal(cfgProd.aspect_ratio, '9:16');
+  assert.equal(cfgProd.width, 1080);
+  assert.equal(cfgProd.height, 1920);
+  assert.equal(cfgProd.frame_format, 'png');
+  assert.equal(cfgProd.supersample_scale, 1.25);
+
+  const rawValid = fs.readFileSync(path.join(ROOT, 'mau', 'test_a_office.md'), 'utf8');
+  const kb = ctx.docKB(rawValid);
+  assert.ok(kb.ir && kb.ir.schema_version === '1.0.0');
+  assert.equal(kb.ir.total_scenes, 4);
+  assert.equal(kb.ir.total_lines, 5);
+  assert.ok(kb.validation && kb.validation.ok === true);
+
+  // Unknown command must be caught with line number & suggestion (never silently swallowed)
+  const rawTypo = `TÊN: Test lệnh sai\nCẢNH: khu làm việc | Hùng IT\nHOK: Sai chính tả lệnh!\nHùng IT (vui): Xin chào!`;
+  const kbTypo = ctx.docKB(rawTypo);
+  assert.ok(kbTypo.validation.issues.some(i => i.code === 'UNKNOWN_COMMAND' && i.line === 3), 'Phải phát hiện lệnh sai chính tả HOK: tại dòng 3');
+
+  // Empty script must fail validation with BLOCKER
+  const kbEmpty = ctx.docKB('TÊN: Kịch bản rỗng\nCẢNH: khu làm việc | Hùng IT');
+  assert.equal(kbEmpty.validation.ok, false);
+  assert.ok(kbEmpty.validation.counts.BLOCKER >= 1);
+});
+
+// 20. 7-Layer Animation System, Multi-Phase Curves, IK Reach & Listener Gaze (Workstream B)
+check('Layered animation priorities, conflict detection, multi-phase curves, IK reach & listener gaze', () => {
+  assert.equal(Object.keys(ctx.ANIM_LAYERS).length, 7);
+  // Multi-phase action curve
+  const pAnt = ctx.phaHanhDong(0.07);
+  const pExec = ctx.phaHanhDong(0.25);
+  const pContact = ctx.phaHanhDong(0.45);
+  const pRec = ctx.phaHanhDong(0.75);
+  assert.equal(pAnt.phase, 'anticipation');
+  assert.equal(pExec.phase, 'execution');
+  assert.equal(pContact.phase, 'contact');
+  assert.equal(pRec.phase, 'recovery');
+
+  // IK reach check
+  const reachOk = ctx.kiemTraTamVoi([0, 0.5, 0], [0, 0.5, 0.35], 0.25, 0.225);
+  const reachFar = ctx.kiemTraTamVoi([0, 0.5, 0], [0, 0.5, 1.5], 0.25, 0.225);
+  assert.equal(reachOk.reachable, true);
+  assert.equal(reachFar.reachable, false);
+
+  // Concurrent arm gestures log conflict deterministically & foot-locking works
+  const mockP = { x: 0, z: 3, yaw: 0, vai: 'hung_it', s: 3, ev: [{ t: 0, cu: ['chỉ tay', 'vẫy tay'] }], noi: () => ({ mo: 0, gat: 0 }) };
+  const pose = ctx.tuThe(mockP, 0.5);
+  assert.equal(pose._footLocked, true);
+  assert.ok(Array.isArray(mockP._layerConflicts) && mockP._layerConflicts.length > 0, 'Xung đột cùng lớp arm_hand phải được ghi nhận');
+
+  // Listener gaze turns head toward active speaker
+  const s = `TÊN: Test lắng nghe\nVAI: Hùng IT = hung_it; Chị Lan = chi_lan\nCẢNH: khu làm việc | Hùng IT, Chị Lan\nHùng IT (vui): Chị Lan ơi xem giúp em bản báo cáo này với!`;
+  const kb = ctx.docKB(s);
+  const tl = ctx.dungKB(kb, [2.4]);
+  const c0 = tl.canh[0], P = Object.values(c0.P);
+  const tMid = tl.noi[0].t + 1.0;
+  const qLan = ctx.dien_(c0.P['Chị Lan'], tMid, P, 0);
+  const gazeLan = qLan.gaze(tMid);
+  assert.ok(Math.abs(gazeLan.yaw) > 0.05, `Người nghe (Chị Lan) phải quay đầu nhìn người nói, nhận yaw=${gazeLan.yaw}`);
+});
+
+// 21. Authoritative Prop Ownership, Synchronized Handover & Object Physics (Workstream C)
+check('Authoritative prop ownership, double-ownership guard, handover & physics trajectories', () => {
+  const mgr = ctx.taoQuanLyVat();
+  assert.equal(mgr.ganSoHuu('ly_cafe', 'Méo Cam', 0.5).ok, true);
+  // Attempting to assign same prop to another actor without release must fail with DOUBLE_OWNERSHIP
+  const dup = mgr.ganSoHuu('ly_cafe', 'Hùng IT', 1.0);
+  assert.equal(dup.ok, false);
+  assert.equal(dup.code, 'DOUBLE_OWNERSHIP');
+  // Synchronized handover transfers cleanly
+  const trRes = mgr.chuyenGiao('ly_cafe', 'Méo Cam', 'Hùng IT', 1.5, 1.92, 2.4, { x: -0.5, z: 3 }, { x: 0.5, z: 3 });
+  assert.equal(trRes.ok, true);
+  assert.equal(mgr.lay('ly_cafe').owner, 'Hùng IT');
+  // Physics throw arc rises above endpoints at midpoint
+  const pMid = ctx.vatChuyenDong('throw', 0.5, 0, 1.0, [0, 1, 3], [1, 1, 3]);
+  assert.ok(pMid[1] > 1.25, `Quỹ đạo ném ở giữa phải vồng lên cao hơn điểm đầu/cuối (y=${pMid[1]})`);
+});
+
+// 22. Stateful Environment Objects & Obstacle-Aware Navigation (Workstream D)
+check('Stateful environment objects, locked-door guard & obstacle-aware pathfinding', () => {
+  const env = ctx.taoTrangThaiMoiTruong('vp_lam_viec');
+  assert.equal(env.objects.printer.state, 'idle');
+  const rPrint = ctx.chuyenTrangThaiDoiTuong(env, 'printer', 'printing', 1.2);
+  assert.equal(rPrint.ok, true);
+  assert.equal(rPrint.sfx, 'may_in');
+  // Locked door cannot open directly
+  assert.equal(ctx.chuyenTrangThaiDoiTuong(env, 'door', 'locked', 2.0).ok, true);
+  assert.equal(ctx.chuyenTrangThaiDoiTuong(env, 'door', 'open', 2.5).ok, false);
+
+  // Script TƯƠNG TÁC: command schedules state transition & SFX
+  const s = `TÊN: Test tương tác máy in\nVAI: Hùng IT = hung_it\nCẢNH: khu làm việc | Hùng IT\nTƯƠNG TÁC: Hùng IT | máy in | printing\nHùng IT (vui): Máy in chạy rồi!`;
+  const kb = ctx.docKB(s);
+  const tl = ctx.dungKB(kb, [1.8]);
+  assert.equal(tl.envStates[0].objects.printer.state, 'printing');
+  assert.ok(tl.am.some(a => a.ten === 'may_in'));
+
+  // Obstacle-aware navigation detours around desk AABB
+  const obs = [[[-0.5, 0, 2.6], [0.5, 0.9, 3.4]]];
+  const pathDetour = ctx.timDuongDi({ x: -1.2, z: 3.0 }, { x: 1.2, z: 3.0 }, obs, []);
+  assert.equal(pathDetour.detoured, true, 'Đường đi bị bàn chắn ngang phải tự vòng tránh vật cản');
+  assert.equal(pathDetour.waypoints.length, 3);
+});
+
+// 23. Camera Director Scoring, Shot Intent & Full-Frame 9:16 Safe-Area Validator (Workstream E)
+check('Camera director deterministic scoring, shot intent & full-frame 9:16 safe-area QC', () => {
+  const pick1 = ctx.chonGocMayDaoDien(['rong', 'trung', 'can', 'hai_nguoi'], { prevShot: 'rong', strongEmotion: true, shotIdx: 2 });
+  assert.equal(pick1.shotType, 'can');
+  const pick2 = ctx.chonGocMayDaoDien(['rong', 'trung', 'can', 'hai_nguoi'], { prevShot: 'can', hasHandover: true, shotIdx: 3 });
+  assert.equal(pick2.shotType, 'hai_nguoi');
+
+  // Full-frame 9:16 validator catches offscreen head & subtitle overflow
+  const cam = { x: 0, y: 1.35, z: -1, f: 1330, hor: 930 };
+  const badSafe = ctx.kiemTraAnToan916(cam, [{ p: { ten: 'Test' }, d: { vt: [3.5, 0, 3.0], sc: 1 } }], true, { subtitleBox: { x0: -20, x1: 1120, y1: 1850 } });
+  assert.equal(badSafe.ok, false);
+  assert.ok(badSafe.issues.some(i => i.code === 'HEAD_OUT_OF_FRAME_X'));
+  assert.ok(badSafe.issues.some(i => i.code === 'SUBTITLE_OUT_OF_SAFE_AREA'));
+});
+
+// 24. Acoustic Word Alignment Consumption in dungKB (Workstream G)
+check('Acoustic word-level timestamps & explicit low-confidence fallback in karaoke subtitles', () => {
+  const s = `TÊN: Test căn chỉnh từ\nCẢNH: khu làm việc | Hùng IT\nHùng IT (vui): Hôm nay trời đẹp quá!`;
+  const kb = ctx.docKB(s);
+  const wtGood = [{
+    source: 'faster_whisper_word',
+    low_confidence: false,
+    words: [
+      { w: 'Hôm', start: 0.0, end: 0.3 }, { w: 'nay', start: 0.3, end: 0.6 },
+      { w: 'trời', start: 0.6, end: 1.0 }, { w: 'đẹp', start: 1.0, end: 1.4 }, { w: 'quá!', start: 1.4, end: 1.9 }
+    ]
+  }];
+  const tlGood = ctx.dungKB(kb, [2.0], wtGood);
+  assert.equal(tlGood.phude[0].timingSource, 'faster_whisper_word');
+  const tlFallback = ctx.dungKB(kb, [2.0], [{ source: 'speech_envelope_fallback', low_confidence: true, words: [] }]);
+  assert.equal(tlFallback.phude[0].timingSource, 'phrase_fallback_low_confidence');
 });
 
 console.log(`PASS (${passed.length}/${passed.length}):\n- ${passed.join('\n- ')}`);

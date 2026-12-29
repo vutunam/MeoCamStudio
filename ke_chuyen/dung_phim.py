@@ -112,6 +112,88 @@ def nhip_cau(x):
         else: ra.append([int(i), int(i)])
     return [[round(a * .02, 2), round((b + 1) * .02, 2)] for a, b in ra if b - a >= 2]
 
+def can_chinh_tu(x, text, sr=SR, whisper_model=None):
+    """Căn chỉnh mốc thời gian từng từ theo âm thanh thực (faster-whisper word_timestamps hoặc fallback theo năng lượng giọng nói)."""
+    words_src = [w for w in str(text or '').strip().split() if w]
+    dur = round(len(x) / float(sr), 3) if len(x) else 0.0
+    if not words_src or dur <= 0:
+        return {'source': 'empty', 'low_confidence': True, 'confidence': 0.0, 'duration': dur, 'words': []}
+    if whisper_model is not None and not os.environ.get('FAKE_TTS'):
+        try:
+            a16 = resample_poly(x.astype(np.float32), 160, 441).astype(np.float32) if sr == 44100 else x.astype(np.float32)
+            segs, _ = whisper_model.transcribe(a16, language='vi', beam_size=2, word_timestamps=True)
+            w_raw = []
+            for seg in segs:
+                for wd in (getattr(seg, 'words', None) or []):
+                    w_raw.append((str(wd.word).strip(), float(wd.start), float(wd.end), float(getattr(wd, 'probability', 0.8) or 0.8)))
+            if w_raw:
+                avg_conf = sum(q[3] for q in w_raw) / len(w_raw)
+                mapped = []
+                for idx, w in enumerate(words_src):
+                    j = min(len(w_raw) - 1, int(idx * len(w_raw) / len(words_src)))
+                    s0 = max(0.0, min(dur, w_raw[j][1]))
+                    s1 = max(s0 + 0.04, min(dur, w_raw[j][2]))
+                    mapped.append({'w': w, 'start': round(s0, 3), 'end': round(s1, 3), 'confidence': round(w_raw[j][3], 3)})
+                return {'source': 'faster_whisper_word', 'low_confidence': avg_conf < 0.55, 'confidence': round(avg_conf, 3), 'duration': dur, 'words': mapped}
+        except Exception as e:
+            log('  word alignment fallback:', e)
+    # Fallback tường minh theo đoạn có tiếng thực (nhip_cau), ghi rõ nguồn để không giả lập độ chính xác
+    segs = nhip_cau(x) or [[0.0, dur]]
+    total_act = sum(max(0.04, b - a) for a, b in segs) or dur
+    weights = [max(2.0, len(re.sub(r'[^\w]', '', w)) + (2.5 if re.search(r'[,;:]', w) else 3.5 if re.search(r'[.!?…]', w) else 0.0) + 1.0) for w in words_src]
+    tot_w = sum(weights) or 1.0
+    mapped = []
+    acc = 0.0
+    def map_time(pos):
+        rem = pos
+        for a, b in segs:
+            span = max(0.04, b - a)
+            if rem <= span: return a + rem
+            rem -= span
+        return segs[-1][1]
+    for w, wt in zip(words_src, weights):
+        t0 = map_time(acc)
+        acc += total_act * (wt / tot_w)
+        t1 = max(t0 + 0.04, map_time(acc))
+        mapped.append({'w': w, 'start': round(t0, 3), 'end': round(min(dur, t1), 3), 'confidence': 0.5})
+    return {'source': 'speech_envelope_fallback', 'low_confidence': True, 'confidence': 0.5, 'duration': dur, 'words': mapped}
+
+def kiem_tra_am_thanh(wav_path, expected_duration=None):
+    """Kiểm định chất lượng âm thanh đầu ra: thời lượng, độ lớn RMS, đỉnh true-peak, clipping, khoảng im lặng bất thường."""
+    issues = []
+    r, x = wavfile.read(wav_path)
+    arr = x.astype(np.float32) / (32768.0 if x.dtype == np.int16 else 2147483648.0 if x.dtype == np.int32 else 1.0)
+    if arr.ndim > 1: arr = arr.mean(1)
+    dur = round(len(arr) / float(r), 3) if r else 0.0
+    rms = float(np.sqrt(np.mean(arr ** 2) + 1e-12))
+    peak = float(np.max(np.abs(arr))) if len(arr) else 0.0
+    rms_db = round(20.0 * np.log10(max(rms, 1e-9)), 2)
+    peak_db = round(20.0 * np.log10(max(peak, 1e-9)), 2)
+    clipped = int(np.sum(np.abs(arr) >= 0.995))
+    # Đo khoảng lặng dài nhất
+    hop = max(1, r // 20)
+    k = len(arr) // hop
+    max_sil = 0.0
+    if k > 0:
+        env = np.sqrt((arr[:k * hop].reshape(k, hop) ** 2).mean(1))
+        cur = 0
+        for v in env:
+            if v < 0.002: cur += 1; max_sil = max(max_sil, cur * 0.05)
+            else: cur = 0
+    if dur < 0.5 or peak < 0.002:
+        issues.append({'severity': 'BLOCKER', 'code': 'AUDIO_SILENT', 'message': 'File âm thanh bị câm hoặc quá ngắn.'})
+    if expected_duration is not None and abs(dur - float(expected_duration)) > 0.6:
+        issues.append({'severity': 'ERROR', 'code': 'AUDIO_DURATION_DRIFT', 'message': f'Lệch thời lượng âm thanh ({dur}s vs {expected_duration}s).'})
+    if clipped > 200:
+        issues.append({'severity': 'WARNING', 'code': 'AUDIO_CLIPPING', 'message': f'Phát hiện {clipped} mẫu bị vỡ tiếng (clipping).'})
+    if max_sil > 4.5:
+        issues.append({'severity': 'WARNING', 'code': 'AUDIO_LONG_SILENCE', 'message': f'Có khoảng lặng kéo dài {max_sil:.1f}s.'})
+    return {
+        'ok': not any(i['severity'] in ('BLOCKER', 'ERROR') for i in issues),
+        'sample_rate': int(r), 'duration': dur, 'rms_db': rms_db, 'peak_db': peak_db,
+        'clipped_samples': clipped, 'max_silence_s': round(max_sil, 2), 'issues': issues
+    }
+
 def doc_wav(p):
     r, x = wavfile.read(p); x = x.astype(np.float32) / (32768 if x.dtype == np.int16 else 2147483648 if x.dtype == np.int32 else 1)
     if x.ndim > 1: x = x.mean(1)

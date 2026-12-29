@@ -162,3 +162,87 @@ function dongBoDiaDiem(){
 ].forEach(([a,b,loai])=>ketNoiDiaDiem(a,b,loai,true));
 
 dongBoDiaDiem();
+
+// MÁY TRẠNG THÁI ĐỐI TƯỢNG MÔI TRƯỜNG & DẪN ĐƯỜNG TRÁNH VẬT CẢN (Workstream D2 & D3)
+const DOI_TUONG_TRANG_THAI={
+ door:{states:['closed','opening','open','closing','locked'],default:'closed',sfx:{opening:'tu',closing:'tu',open:'tu',locked:'tach'}},
+ chair:{states:['pushed_in','pulled_out','occupied','rotating'],default:'pushed_in',sfx:{pulled_out:'vut_nhe',pushed_in:'vut_nhe'}},
+ printer:{states:['idle','printing','jammed','finished'],default:'idle',sfx:{printing:'may_in',jammed:'dau',finished:'ting'}},
+ monitor:{states:['idle','active','warning','presentation'],default:'idle',sfx:{active:'tach',warning:'dau',presentation:'ting'}},
+ elevator:{states:['idle','called','opening','closing','moving'],default:'idle',sfx:{called:'tach',opening:'ting',closing:'tu',moving:'vut_nhe'}},
+ coffee_machine:{states:['idle','brewing','ready'],default:'idle',sfx:{brewing:'nuoc',ready:'ting'}},
+ desk_item:{states:['placed','picked_up','moved','knocked_over'],default:'placed',sfx:{placed:'bup',knocked_over:'dau'}}
+};
+
+const DOI_TUONG_MAC_DINH_NOI={
+ vp_lam_viec:{door:'closed',printer:'idle',monitor:'active',chair:'pushed_in'},
+ vp_sep:{door:'closed',monitor:'active',chair:'occupied',desk_item:'placed'},
+ vp_hop:{door:'closed',monitor:'presentation',chair:'pushed_in'},
+ vp_pantry:{door:'open',coffee_machine:'idle',chair:'pushed_in'},
+ vp_thang_may:{elevator:'idle',door:'closed'},
+ vp_le_tan:{door:'open',monitor:'active'}
+};
+
+function taoTrangThaiMoiTruong(locationId){
+ const base=DOI_TUONG_MAC_DINH_NOI[locationId]||{door:'closed'};
+ const objs={};
+ for(const[k,st]of Object.entries(base))objs[k]={type:k,state:st,history:[{t:0,state:st}]};
+ return{locationId,objects:objs};
+}
+
+function chuyenTrangThaiDoiTuong(envState,objName,nextState,t=0){
+ const spec=DOI_TUONG_TRANG_THAI[objName];
+ if(!spec)return{ok:false,error:`Không có định nghĩa đối tượng môi trường "${objName}"`};
+ if(!spec.states.includes(nextState))return{ok:false,error:`Trạng thái "${nextState}" không hợp lệ cho "${objName}"`};
+ if(!envState.objects[objName])envState.objects[objName]={type:objName,state:spec.default,history:[]};
+ const obj=envState.objects[objName];
+ if(objName==='door'&&obj.state==='locked'&&(nextState==='opening'||nextState==='open')){
+  return{ok:false,prev:obj.state,next:nextState,sfx:'tach',error:'Cửa đang khóa, không thể mở trực tiếp'};
+ }
+ const prev=obj.state;
+ obj.state=nextState;
+ obj.history.push({t,prev,state:nextState});
+ return{ok:true,prev,next:nextState,sfx:(spec.sfx&&spec.sfx[nextState])||null};
+}
+
+// Tìm đường đi deterministic tránh vật cản AABB và nhân vật khác (Workstream D3)
+function timDuongDi(from,to,obstacles=[],otherActors=[],margin=.34){
+ const p0={x:from.x||0,z:from.z||3},p1={x:to.x||0,z:to.z||3};
+ const dist0=Math.hypot(p1.x-p0.x,p1.z-p0.z);
+ if(dist0<.08)return{waypoints:[p0,p1],distance:dist0,detoured:false};
+ const blocked=(x,z)=>{
+  for(const[a,b]of obstacles||[]){
+   if(b[1]<=.12||a[1]>=1.6)continue;
+   if(x>=a[0]-margin&&x<=b[0]+margin&&z>=a[2]-margin&&z<=b[2]+margin)return true;
+  }
+  for(const o of otherActors||[]){
+   if(Math.hypot(x-(o.x||0),z-(o.z||0))<.62)return true;
+  }
+  return false;
+ };
+ const segClear=(a,b)=>{
+  const steps=Math.max(4,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.18));
+  for(let i=1;i<steps;i++){
+   const u=i/steps;
+   if(blocked(a.x+(b.x-a.x)*u,a.z+(b.z-a.z)*u))return false;
+  }
+  return true;
+ };
+ if(segClear(p0,p1))return{waypoints:[p0,p1],distance:dist0,detoured:false};
+ const midX=(p0.x+p1.x)/2,midZ=(p0.z+p1.z)/2;
+ const candidates=[];
+ for(const dz of[-.55,.55,-.95,.95,-1.35,1.35]){
+  for(const dx of[0,-.45,.45]){
+   const wp={x:midX+dx,z:midZ+dz};
+   if(!blocked(wp.x,wp.z)&&segClear(p0,wp)&&segClear(wp,p1)){
+    const d=Math.hypot(wp.x-p0.x,wp.z-p0.z)+Math.hypot(p1.x-wp.x,p1.z-wp.z);
+    candidates.push({wp,d});
+   }
+  }
+ }
+ if(candidates.length){
+  candidates.sort((a,b)=>a.d-b.d);
+  return{waypoints:[p0,candidates[0].wp,p1],distance:candidates[0].d,detoured:true};
+ }
+ return{waypoints:[p0,{x:midX,z:midZ-.65},p1],distance:dist0*1.25,detoured:true};
+}

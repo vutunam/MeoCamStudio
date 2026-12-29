@@ -27,8 +27,11 @@
   - `phan_tich.js`: cấu hình `BIA_CFG`, PRNG deterministic (`taoRNG`), phân tích kịch bản (`phanTichBia`), rút gọn tiêu đề phân cấp (`rutGonTieuDe`), 8 họ bố cục & 6 phong cách Typography.
   - `ve_bia.js`: hiệu ứng đồ họa thumbnail (`veHieuUngBia`), bộ Typography 6 style dùng font metrics thực tế (`veTieuDeBia`), và bộ dựng cảnh 3D độc lập trên canvas riêng (`veCanhBia`) không ảnh hưởng trạng thái video.
   - `dao_dien.js`: sinh 5 ứng viên đa dạng, chấm điểm tự động theo 6 tiêu chí (`chamDiemUngVien`), chọn ứng viên cao điểm nhất, fallback an toàn (`biaAnToan`), tích hợp trực tiếp vào `biaKB(opt)` và `anime/lam_phim.py` (xuất `tam/bia_doc.jpg`).
-- **`anime/kiem_thu.mjs`**: bộ test tự động 17 case (registry, resolver, backward compatibility 4 script cũ, 5 test A–E, dàn nhân vật đời thường, hiệu ứng hình ảnh, phụ đề karaoke, Thumbnail Director, audit chồng chéo và chunk determinism).
+- **`anime/cau_hinh.js` & `anime/render_profiles.json`**: cấu hình render thống nhất (`preview` / `production` / `ultra`, khóa 9:16 1080×1920, supersampling `1.0x`/`1.25x`/`1.5x`, lossless PNG frame pipe, H.264 BT.709 `yuv420p`), trình biên dịch **Typed Story IR (`bienDichIR`)**, và bộ kiểm định cú pháp/ngữ nghĩa (`kiemDinhKB` -> `script_validation.json`).
+- **`anime/kiem_thu.mjs` & `anime/kiem_thu_render.py`**: bộ test tự động **27 case logic/tích hợp** (world, resolver, backward compatibility 4 script cũ, 5 test A–E, dàn nhân vật, VFX, karaoke, Thumbnail Director, dynamic scaling, multi-character staging 1–12 người, 9:16 cinema, regression am-02, Typed IR, 7-layer animation, IK reach, listener gaze, prop ownership/handover, stateful environments, obstacle-aware pathfinding, camera director scoring, full-frame 9:16 safe-area QC, acoustic word alignment) + **real-browser Playwright WebGL QA & chunk-boundary determinism** (`kiem_thu_render.py`).
 
-## 3. Kiểm thử & Hạn chế hiện tại
-- Chạy kiểm thử logic & determinism: `node anime/kiem_thu.mjs`.
-- Máy local chưa cài Python/Playwright nên chưa render video `.mp4` thực tế tại local; pipeline render `.mp4` giữ nguyên tương thích với `.github/workflows/anime.yml` (có thể chạy trực tiếp qua GitHub Actions `workflow_dispatch` với nội dung từ `anime/mau/test_a_office.md` đến `test_e_custom.md`).
+## 3. Kiểm thử & Pipeline thực tế
+- Chạy kiểm thử logic & tích hợp (27/27): `node anime/kiem_thu.mjs`.
+- Chạy kiểm thử WebGL thực + determinism biên khúc: `python anime/kiem_thu_render.py`.
+- Chạy render end-to-end local (dùng `FAKE_TTS=1` để thử nhanh không cần tải model giọng): `python anime/lam_phim.py anime/mau/test_a_office.md out_test`.
+- Pipeline GitHub Actions (`.github/workflows/anime.yml`) đã pin Python 3.12 + `ke_chuyen/requirements.txt`, thêm bước fail-early `--kiem-dinh`, kiểm tra SHA-256 từng khúc, `ffprobe` + audio QC gate (`qc_report.json`), và chỉ phát hành release khi không có `BLOCKER`/`ERROR`.

@@ -94,9 +94,60 @@ function docNgoac(s){const r={cu:[],la:[]};for(const p of(s||'').split(/[,;+]/).
 // tay khi nói chuyện
 const TAY_NOI=[[NGHI_T,[.20,.33,.36,.9,-.6,-.1]],[[-.18,.30,.34,-.9,-.6,-.1],[.20,.36,.34,.9,-.6,-.1]],[[-.26,.38,.31,-.9,-.6,-.1],[.26,.38,.31,.9,-.6,-.1]],[NGHI_T,[.13,.45,.33,.9,-.6,-.1]],[[-.20,.35,.36,-.9,-.6,-.1],NGHI_P],[[-.12,.27,.32,-.9,-.5,-.1],[.12,.28,.32,.9,-.5,-.1]]];
 function tayNoi(u,s){const K=[[0,[...NGHI_T,...NGHI_P]]];let t=.05;for(let i=0;t<u+.5&&i<40;i++){const R=sr(i*31+s*17+5),k=TAY_NOI[(R()*TAY_NOI.length)|0],n=.03;K.push([t,[...k[0],...k[1]].map((v,j)=>j%6<3?v+(R()-.5)*n:v)]);t+=.85+R()*1.1;}const r=lx(u,K,1.55,.66);return[r.slice(0,6),r.slice(6)];}
-// tư thế ở giây t. P={x,z,vai,s,ev:[{t,cu,cat}],yaw(t),noi(t)}
+// Hệ 7 lớp hoạt họa có chủ quyền kênh & độ ưu tiên (Workstream B2)
+const ANIM_LAYERS={
+ locomotion:{priority:10,mode:'override',channels:['hong','hz','y','bT','bP','quay']},
+ full_body:{priority:20,mode:'override',channels:['hong','hz','y','bT','bP','than','T','P','dau','quay']},
+ torso:{priority:30,mode:'additive',channels:['than','hz']},
+ arm_hand:{priority:40,mode:'override',channels:['T','P']},
+ head_gaze:{priority:50,mode:'additive',channels:['dau']},
+ face_mouth:{priority:60,mode:'override',channels:['mat','moi']},
+ secondary:{priority:70,mode:'additive',channels:['toc','tho']}
+};
+// Đường cong 5 pha cho hành động có trọng lượng: chuẩn bị -> thực hiện -> tiếp xúc -> theo đà -> hồi về (Workstream B3)
+function phaHanhDong(u,o={}){
+ const ant=o.ant??.14,exec=o.exec??.22,hold=o.hold??.28,rec=o.rec??.30;
+ if(u<0)return{phase:'idle',ant:0,exec:0,contact:0,follow:0,rec:0,val:0};
+ if(u<ant){const k=mem(u/Math.max(.01,ant));return{phase:'anticipation',ant:k,exec:0,contact:0,follow:0,rec:0,val:-.25*Math.sin(k*Math.PI)};}
+ if(u<ant+exec){const k=mem((u-ant)/Math.max(.01,exec));return{phase:'execution',ant:1-k,exec:k,contact:k>.85?1:0,follow:0,rec:0,val:k};}
+ if(u<ant+exec+hold){const k=(u-ant-exec)/Math.max(.01,hold);const ov=Math.exp(-k*6)*Math.sin(k*12)*.08;return{phase:'contact',ant:0,exec:1,contact:1,follow:1-k,rec:0,val:1+ov};}
+ if(u<ant+exec+hold+rec){const k=mem((u-ant-exec-hold)/Math.max(.01,rec));return{phase:'recovery',ant:0,exec:1-k,contact:0,follow:0,rec:k,val:1-k};}
+ return{phase:'settled',ant:0,exec:0,contact:0,follow:0,rec:1,val:0};
+}
+const LOP_CUCHI=k=>{
+ if(['ngồi','quỳ','ngồi xổm','vấp ngã','nhảy','nhảy mừng','nhảy cẫng','đứng dậy','bật ngửa','lùi lại','lén lút','tựa'].includes(k))return'full_body';
+ if(['đi','chạy','chạy tới','chạy nước rút','quay lưng'].includes(k))return'locomotion';
+ if(['gật đầu','lắc đầu','nhìn quanh','ngước nhìn','cúi nhìn'].includes(k))return'head_gaze';
+ if(['cúi chào','thở dài','giật mình','chóng mặt','buồn nôn','run'].includes(k))return'torso';
+ return'arm_hand';
+};
+// tư thế ở giây t (đánh giá theo 7 lớp ưu tiên, ghi nhận xung đột kênh, khóa chân & hướng nhìn người nói)
 const XEP=['T',6,'P',6,'than',3,'dau',3,'hong',0,'hz',0,'y',0,'bT',4,'bP',4,'quay',0];
-function tuThe(P,t){const g=dung(t,P.s),CT=P.vat?P.vat(t):null,K_=CT&&CT.tay||{},V0={T:K_.T||NGHI_T,P:K_.P||NGHI_P,than:[0,0,0],dau:[0,0,0],hong:.668,hz:0,y:0,bT:g.botT,bP:g.botP,quay:0};const phang=(c,u)=>{let v={...V0};for(const k of c.includes('nói')?['nói',...c.filter(k=>k!=='nói')]:c){const f=CUCHI[k];if(!f)continue;const q=f(u,P.s);if(q.noi){const[a,b]=tayNoi(u,P.s);if(!K_.T)v.T=a;if(!K_.P)v.P=b;}for(const x in q)if(x in v&&!((x==='T'||x==='P')&&K_.T&&!CUCHI[k](u,P.s).hc)&&!(x==='P'&&CT&&/^(dai|xach|keo)$/.test(CT.cam)&&k!=='giơ cao'&&k!=='đưa tay'))v[x]=x==='than'||x==='dau'?q[x].map((y,i)=>y+v[x][i]):q[x];}const r=[];for(let i=0;i<XEP.length;i+=2)XEP[i+1]?r.push(...v[XEP[i]]):r.push(v[XEP[i]]);return r;};
+function tuThe(P,t){const g=dung(t,P.s),CT=P.vat?P.vat(t):null,K_=CT&&CT.tay||{},V0={T:K_.T||NGHI_T,P:K_.P||NGHI_P,than:[0,0,0],dau:[0,0,0],hong:.668,hz:0,y:0,bT:g.botT,bP:g.botP,quay:0};
+ const phang=(c,u)=>{
+  let v={...V0,than:[...V0.than],dau:[...V0.dau]};
+  const owner={},conflicts=[];
+  const ordered=[...c].sort((a,b)=>(ANIM_LAYERS[LOP_CUCHI(a)]?.priority||40)-(ANIM_LAYERS[LOP_CUCHI(b)]?.priority||40));
+  if(ordered.includes('nói')){const idx=ordered.indexOf('nói');ordered.splice(idx,1);ordered.unshift('nói');}
+  for(const k of ordered){
+   const f=CUCHI[k];if(!f)continue;
+   const q=f(u,P.s),layName=LOP_CUCHI(k),lay=ANIM_LAYERS[layName]||ANIM_LAYERS.arm_hand;
+   if(q.noi){const[a,b]=tayNoi(u,P.s);if(!K_.T)v.T=a;if(!K_.P)v.P=b;}
+   for(const x in q){
+    if(!(x in v))continue;
+    if((x==='T'||x==='P')&&K_.T&&!q.hc)continue;
+    if(x==='P'&&CT&&/^(dai|xach|keo)$/.test(CT.cam)&&k!=='giơ cao'&&k!=='đưa tay')continue;
+    if(owner[x]&&owner[x].layer===layName&&owner[x].gesture!==k){
+     conflicts.push({channel:x,prev:owner[x].gesture,next:k,layer:layName,resolvedBy:'priority_order'});
+    }
+    if(x==='than'||x==='dau'){v[x]=q[x].map((y,i)=>y+v[x][i]);}
+    else if(!owner[x]||lay.priority>=owner[x].priority){v[x]=q[x];}
+    owner[x]={gesture:k,layer:layName,priority:lay.priority};
+   }
+  }
+  if(conflicts.length)P._layerConflicts=conflicts;
+  const r=[];for(let i=0;i<XEP.length;i+=2)XEP[i+1]?r.push(...v[XEP[i]]):r.push(v[XEP[i]]);return r;
+ };
  let r=phang([],0),hc=0,gh=0,di_=0,phep=0,tu=0;for(const e of P.ev){if(e.t>t)break;const u=t-e.t,o=e.cu,f=e.cat&&o.some(k=>k==='ngồi'||k==='quỳ')?1:(()=>{const x=e.cat?u+.24:u,z=.74,w=6.2832*1.75,wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*x)*(Math.cos(wd*x)+z*w/wd*Math.sin(wd*x));})();const v=phang(o,u);r=r.map((x,i)=>x+(v[i]-x)*f);if(u>.16||e.cat){hc=0;gh=0;di_=0;phep=0;for(const k of o){const q=CUCHI[k]?CUCHI[k](u,P.s):{};hc=q.hc||hc;gh=q.gh||gh;di_=q.di||di_;phep=q.phep||phep;}tu=e.t;}}
  const o={};let i=0;for(let k=0;k<XEP.length;k+=2){const n=XEP[k+1];o[XEP[k]]=n?r.slice(i,i+n):r[i];i+=n||1;}
  const n=P.noi?P.noi(t):{mo:0,gat:0},V=P.van?P.van(t):null,gc=.6+.4*nhe(t*.6,P.s+2);
@@ -106,6 +157,12 @@ function tuThe(P,t){const g=dung(t,P.s),CT=P.vat?P.vat(t):null,K_=CT&&CT.tay||{}
  // Nếu nhân vật phóng to chạm trần trong nhà, tự khom nhẹ tránh xuyên trần
  const vuotTran=P.tran&&1.72*sc>P.tran-.08?Math.min(.42,(1.72*sc-(P.tran-.08))*.45):0;
  const nhinCao=typeof P.nhinCao==='function'?P.nhinCao(t):(P.nhinCao||0);
- const d={...g,x:P.x,z:P.z,y:o.y,yaw:Math.PI+P.yaw+o.quay+.05*nhe(t*.35,P.s),sc,hong:o.hong+(g.hong-.668)-vuotTran*.18,hz:g.hz+o.hz,than:[g.than[0]+o.than[0]+vuotTran,o.than[1]+.03*nhe(t*.5,P.s+7),g.than[2]+o.than[2]],dau:[.02+o.dau[0]+n.gat+nhinCao+.02*nhe(t*.7,P.s+3),o.dau[1]+.05*nhe(t*.45,P.s+5),.03*gc+o.dau[2]+.025*nhe(t*.55,P.s+9)],ikT:o.T,ikP:o.P,botT:o.bT,botP:o.bP,hc,gh,phep};
+ // LookAt & phản ứng lắng nghe cho nhân vật không nói trong cảnh hội thoại (Workstream B5)
+ const gaze=typeof P.gaze==='function'?P.gaze(t):(P.gaze||{yaw:0,pitch:0,nod:0});
+ // Foot-locking: khi không di chuyển và không nhảy, giữ 2 chân bám sát mặt sàn (y=0.09)
+ const footLocked=!V&&o.y<=.001&&!gh;
+ const bT=footLocked?[o.bT[0],Math.max(.088,o.bT[1]),o.bT[2],o.bT[3]]:o.bT;
+ const bP=footLocked?[o.bP[0],Math.max(.088,o.bP[1]),o.bP[2],o.bP[3]]:o.bP;
+ const d={...g,x:P.x,z:P.z,y:o.y,yaw:Math.PI+P.yaw+o.quay+.05*nhe(t*.35,P.s),sc,hong:o.hong+(g.hong-.668)-vuotTran*.18,hz:g.hz+o.hz,than:[g.than[0]+o.than[0]+vuotTran,o.than[1]+.03*nhe(t*.5,P.s+7)+gaze.yaw*.18,g.than[2]+o.than[2]],dau:[.02+o.dau[0]+n.gat+nhinCao+gaze.pitch+gaze.nod+.02*nhe(t*.7,P.s+3),o.dau[1]+gaze.yaw+.05*nhe(t*.45,P.s+5),.03*gc+o.dau[2]+.025*nhe(t*.55,P.s+9)],ikT:o.T,ikP:o.P,botT:bT,botP:bP,hc,gh,phep,_footLocked:footLocked};
  if(V){d.x=V.x;d.z=V.z;const w=mj(V.w);if(w>.01){const c=di(V.phi,V.chay?.58:.42,V.chay),m=(a,b)=>a.map((v,i)=>v+(b[i]-v)*w);d.yaw=Math.PI+P.yaw+(V.yaw-P.yaw)*w;d.hong=tr(d.hong,c.hong,w);d.hx=tr(d.hx,c.hx,w);d.khung=m(d.khung,c.khung);d.botT=m(d.botT,c.botT);d.botP=m(d.botP,c.botP);d.than=[d.than[0]+(V.chay?.18:.055)*w,d.than[1]-c.khung[0]*.95*w,d.than[2]+c.khung[1]*.3*w];const v=S1(6.2832*(V.phi-.05))*(V.chay?.26:.16),hy=V.chay?.26:.05;if(hc<1){const tayWalk=V.chay?[-.26,hy+Math.max(0,-v)*.35,.14-v,-.85,-.35,-.75]:[-.25,hy+Math.abs(v)*.18,.12-v,-.82,-.32,-.68],tayWalkP=V.chay?[.26,hy+Math.max(0,v)*.35,.14+v,.85,-.35,-.75]:[.25,hy+Math.abs(v)*.18,.12+v,.82,-.32,-.68];if(!(CT&&CT.tay&&CT.tay.T))d.ikT=m(d.ikT,tayWalk);if(!(CT&&/^(dai|xach|keo|mot|hai)$/.test(CT.cam)))d.ikP=m(d.ikP,tayWalkP);}}}
  if(d.gh){if(d.sc<baseSc){d.y=Math.max(0,(baseSc-d.sc)*o.hong);d.gh=0;}else d.y=0;}return d;}

@@ -1,4 +1,4 @@
-numpy
-scipy
-playwright
-faster-whisper
+numpy==2.1.3
+scipy==1.14.1
+playwright==1.49.1
+faster-whisper==1.1.0
