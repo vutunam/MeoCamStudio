@@ -60,7 +60,7 @@ biển: "TIỆM BÁNH" #e2705a
 sau: tủ bánh, lò nướng
 tường: bảng giá "BÁNH MỚI"
 bên: chậu cây, kệ hàng
-quan_an | Quán ăn | nhà hàng, quán cơm, quán nhậu, tiệm ăn, quán phở, quán lẩu | trong nhà | tường #fbe2c0 | sàn #b9784c gạch
+quan_an | Quán ăn | nhà hàng, quán cơm, quán nhậu, tiệm ăn, quán lẩu | trong nhà | tường #fbe2c0 | sàn #b9784c gạch
 biển: "QUÁN CƠM NHÀ" #c8433a
 sau: bàn ăn, bàn ăn
 bên: tủ lạnh, chậu cây
@@ -109,10 +109,34 @@ biển: "CHÚC MỪNG" #e2564a
 sau: bàn tiệc, bàn tiệc
 bên: chậu cây, loa
 trần: bóng bay
-don_canh_sat | Đồn cảnh sát | đồn công an, sở di dân, phòng xuất nhập cảnh, ủy ban, cơ quan | trong nhà | tường #dfe8f4 | sàn #d0d6de gạch
-biển: "PHÒNG TIẾP DÂN" #2f5fa8
+don_canh_sat | Đồn cảnh sát | đồn công an, công an phường, trụ sở công an, sở di dân, phòng xuất nhập cảnh, ủy ban, cơ quan | trong nhà | tường #dfe8f4 | sàn #d0d6de gạch
+biển: "CÔNG AN PHƯỜNG" #2f5fa8
 sau: quầy, ghế chờ
 bên: tủ, chậu cây
+tiep_dan_cong_an | Quầy tiếp dân công an | phòng tiếp dân, tiếp dân công an, quầy công an, bàn trực ban, phòng trực ban | trong nhà | tường #e4ecf6 | sàn #cfd6df gạch
+biển: "PHÒNG TIẾP DÂN" #1f4f96
+sau: quầy lễ tân #2f5fa8, ghế chờ
+tường: đồng hồ
+bên: tủ, chậu cây
+quan_pho | Quán phở bún | quán phở, quán bún, quán bún bò, quán hủ tiếu, quán mì gần công ty, tiệm phở | trong nhà | tường #fbe7c6 | sàn #c89662 gạch
+biển: "PHỞ BÒ GIA TRUYỀN" #c83e32
+sau: quầy, bàn ăn
+tường: bảng giá "PHỞ · BÚN"
+bên: bàn ăn, chậu cây
+trần: đèn tròn #f0a23e
+via_he_cty | Vỉa hè cạnh công ty | vỉa hè công ty, vỉa hè gần công ty, lề đường, đi bộ vỉa hè | ngoài trời | sàn #c4c6cc gạch
+sau: nhà #e2e8f0, cây, nhà #f0dcc0
+bên: cột đèn, ghế đá
+duong_canh_cty | Đường cạnh công ty | đường trước công ty, mặt đường, đường lớn, ngã tư, con đường gần công ty | ngoài trời | sàn #9aa0aa trơn
+sau: tòa nhà, cây, tòa nhà
+bên: cột đèn, bụi hoa
+cong_lang | Cổng làng quê | cổng làng, đầu làng quê, lối vào làng, đường vào làng | ngoài trời | sàn #c8b088 đất
+biển: "LÀNG QUÊ" #8a4a2c
+sau: cây, nhà #ecca86, cây
+bên: bụi hoa, hàng rào
+duong_lang | Đường làng quê | đường làng, con đường làng, ngõ làng, lối nhỏ trong làng, đường quê | ngoài trời | sàn #c9b086 đất
+sau: nhà #f0d8a8, cây, nhà #e8cfa0
+bên: hàng rào, bụi hoa
 san_khau_nha | Sân khấu | hội trường, buổi biểu diễn, phòng hội trường, lễ tốt nghiệp | trong nhà | tường #e8d4dc | sàn #a8683a gỗ
 sau: sân khấu
 bên: loa, loa

@@ -169,7 +169,7 @@ KHO.ham_xe_cty={ten:'Hầm gửi xe công ty',kenh:'duhoc',buoi:['nha','nhaSang'
   for(const x of[-1.6,1.6])L.hop(x-.65,2.85,2.2,x+.65,2.89,2.45,'#f8fafc',6);}};
 
 // 10. Quán cà phê / Trà đá vỉa hè cạnh công ty
-KHO.quan_tra_da={ten:'Quán trà đá vỉa hè',kenh:'duhoc',buoi:['sang','chieu','dem'],ngoaiTroi:1,troi:1,dx:650,thu:['hung_it',-.55,2.85,-.2],cam:{y:1.35,z:-1.55,f:1250,hor:985},hat:{sang:['canh'],chieu:['canh'],dem:['dom']},den:[0,2.6,3.8],sang:{dem:2.0},quang:{dem:[[0,2.2,4.4,1.6,'255,200,110']]},
+KHO.quan_tra_da={ten:'Quán trà đá vỉa hè',kenh:'duhoc',buoi:['sang','chieu','dem'],ngoaiTroi:1,troi:1,dx:650,thu:['ba_tra_da',-.55,2.85,-.2],cam:{y:1.35,z:-1.55,f:1250,hor:985},hat:{sang:['canh'],chieu:['canh'],dem:['dom']},den:[0,2.6,3.8],sang:{dem:2.0},quang:{dem:[[0,2.2,4.4,1.6,'255,200,110']]},
  sanKhau:{macDinh:'quan_nuoc',ngoi:[{x:-.78,z:3.25,yaw:-.52},{x:.78,z:3.25,yaw:.52},{x:0,z:3.48,yaw:0}],camRong:{x:0,y:1.30,z:-1.65,f:1220,hor:985}},
  goi:['trà đá','quán trà đá','vỉa hè','cà phê vỉa hè','quán nước gần công ty','cổng sau công ty','ngồi trà đá','chém gió'],
  anh(g){o_(g,0,0,1200,260,'#1f8a5a');o_(g,14,14,1172,232,'#156c45');cu(g,'CÀ PHÊ · TRÀ ĐÁ',600,104,96,'#ffe08a','T');cu(g,'BÁNH MÌ · HƯỚNG DƯƠNG · NGHỈ TRƯA',600,198,42,'#fff','T',700);},

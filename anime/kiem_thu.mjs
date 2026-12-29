@@ -1,0 +1,266 @@
+// Bộ kiểm thử tự động cho toàn bộ engine (World, Location Resolution, Blocking, Continuity, Camera, VFX, Backward Compatibility & Determinism)
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const ROOT = path.resolve(import.meta.dirname);
+const html = fs.readFileSync(path.join(ROOT, 'phim.html'), 'utf8');
+const scripts = [...html.matchAll(/<script\s+src="([^"]+)"><\/script>/g)].map(m => m[1]);
+
+function makeCtx() {
+  const mkG = () => ({
+    save() {}, restore() {}, translate() {}, rotate() {}, scale() {}, setTransform() {},
+    beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arc() {}, ellipse() {},
+    rect() {}, roundRect() {}, quadraticCurveTo() {}, clip() {}, fill() {}, stroke() {},
+    fillRect() {}, strokeRect() {}, clearRect() {}, drawImage() {},
+    fillText() {}, strokeText() {}, measureText: s => ({ width: String(s || '').length * 24 }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+    createRadialGradient: () => ({ addColorStop() {} }),
+    getImageData: () => ({ data: new Uint8ClampedArray(16) }),
+    putImageData() {},
+    canvas: { width: 1080, height: 1920 }
+  });
+  const mkCanvas = (w = 1080, h = 1920) => ({ width: w, height: h, getContext: () => mkG(), toDataURL: () => 'data:image/jpeg;base64,' });
+  const ctx = {
+    console, Math, Date, JSON, Object, Array, Set, Map, RegExp, Error, Number, String, Boolean, Float32Array, Uint8ClampedArray, Int32Array,
+    performance: { now: () => 0 },
+    document: { createElement: () => mkCanvas(), fonts: { load: async () => [] } },
+    window: {}
+  };
+  ctx.window = ctx;
+  ctx.globalThis = ctx;
+  vm.createContext(ctx);
+  for (const f of scripts) {
+    const code = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    vm.runInContext(code, ctx, { filename: f });
+  }
+  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, vePhuDeKaraoke})', ctx);
+}
+
+const ctx = makeCtx();
+const passed = [];
+const check = (name, fn) => { fn(); passed.push(name); };
+
+// 1. World & Location Registry
+check('World registry & no duplicate IDs', () => {
+  assert.equal(ctx.DIA_DIEM_LOI.length, 0, `Duplicate IDs: ${ctx.DIA_DIEM_LOI.join('; ')}`);
+  assert.ok(ctx.THE_GIOI.meocam_company && ctx.THE_GIOI.countryside_world && ctx.THE_GIOI.everyday_world && ctx.THE_GIOI.fairy_tale_world);
+  for (const id of ['vp_lam_viec', 'ngoai_cong_ty', 'via_he_cty', 'duong_canh_cty', 'quan_tra_da', 'quan_pho', 'don_canh_sat', 'tiep_dan_cong_an', 'cong_lang', 'duong_lang']) {
+    assert.ok(ctx.KHO[id], `Thiếu KHO.${id}`);
+    assert.ok(ctx.DIA_DIEM[id], `Thiếu DIA_DIEM.${id}`);
+  }
+});
+
+// 2. Location Resolution priority & no wrong fallback
+check('Location resolution priority & clean fallback', () => {
+  assert.equal(ctx.timNoi('vp_lam_viec').id, 'vp_lam_viec');
+  assert.equal(ctx.timNoi('đồn công an').id, 'don_canh_sat');
+  assert.equal(ctx.timNoi('quầy tiếp dân công an').id, 'tiep_dan_cong_an');
+  assert.equal(ctx.timNoi('ngân hàng').id, 'ngan_hang');
+  assert.equal(ctx.timNoi('bệnh viện').id, 'benh_vien');
+  assert.equal(ctx.timNoi('quán phở').id, 'quan_pho');
+  assert.equal(ctx.timNoi('cổng làng', { theGioi: 'countryside_world' }).id, 'cong_lang');
+  assert.equal(ctx.timNoi('trạm vũ trụ sao hỏa'), null, 'Địa điểm không tồn tại phải trả null thay vì map bừa');
+  assert.throws(() => ctx.moCanh('khong_ton_tai_xyz'), /Không tìm thấy định nghĩa bối cảnh/);
+});
+
+// 3. Backward compatibility với 4 script mẫu cũ
+for (const f of ['co_tich.txt', 'mot_nguoi_ke.txt', 'nhieu_vai.txt', 'truyen_thuong.txt']) {
+  check(`Backward compatibility: ${f}`, () => {
+    const raw = fs.readFileSync(path.join(ROOT, 'mau', f), 'utf8');
+    const kb = ctx.docKB(raw, { kieu: f === 'co_tich.txt' ? 'cotich' : '' });
+    assert.ok(kb.canh.length > 0 && kb.loi.length > 0);
+    const dai = kb.loi.map(l => Math.max(0.8, l.loi.split(/\s+/).length / 4.2));
+    const tl = ctx.dungKB(kb, dai);
+    assert.ok(tl.shots.length > 0 && tl.T > 1);
+  });
+}
+
+// 4. Test A - Office Comedy
+check('Test A: Office comedy', () => {
+  const raw = fs.readFileSync(path.join(ROOT, 'mau', 'test_a_office.md'), 'utf8');
+  const kb = ctx.docKB(raw);
+  assert.deepEqual([...kb.canh.map(c => c.id)], ['ngoai_cong_ty', 'vp_lam_viec', 'vp_sep', 'vp_hop']);
+  const tl = ctx.dungKB(kb, kb.loi.map(() => 2.0));
+  assert.ok(tl.shots.some(s => s.k === 'hook'));
+  assert.ok(tl.shots.some(s => s.k === 'dolly_vao'));
+  assert.ok(tl.shots.some(s => s.nhanNoi));
+});
+
+// 5. Test B - Office to Neighborhood (continuity + connected locations + restaurant blocking)
+check('Test B: Office to neighborhood continuity & blocking', () => {
+  const raw = fs.readFileSync(path.join(ROOT, 'mau', 'test_b_neighborhood.md'), 'utf8');
+  const kb = ctx.docKB(raw);
+  assert.deepEqual([...kb.canh.map(c => c.id)], ['vp_lam_viec', 'ngoai_cong_ty', 'via_he_cty', 'quan_tra_da', 'quan_pho']);
+  assert.ok(kb.canh[1].ketNoi, 'vp_lam_viec -> ngoai_cong_ty phải nhận kết nối vật lý');
+  assert.ok(kb.canh[2].ketNoi, 'ngoai_cong_ty -> via_he_cty phải nhận kết nối vật lý');
+  assert.ok(kb.canh[3].ketNoi, 'via_he_cty -> quan_tra_da phải nhận kết nối vật lý');
+  assert.ok(kb.canh[4].ketNoi, 'quan_tra_da -> quan_pho phải nhận kết nối vật lý');
+  const tl = ctx.dungKB(kb, kb.loi.map(() => 2.0));
+  // Kiểm tra continuity đồ cầm tay (tap_ho_so giữ sang ngoai_cong_ty)
+  const pOut = tl.canh[1].P['Hùng IT'];
+  assert.ok(pOut.vat.some(v => v[1] === 'tap_ho_so'), 'Hùng IT phải giữ tập hồ sơ khi bước ra ngoài công ty');
+  // Kiểm tra blocking quán phở (ngồi ăn)
+  const pPho = tl.canh[4].P['Hùng IT'];
+  assert.ok(pPho.ev.some(e => e.cu.includes('gọi món')) && pPho.ev.some(e => e.cu.includes('trả tiền')));
+});
+
+// 6. Test C - Public Location Comedy
+check('Test C: Public location comedy', () => {
+  const raw = fs.readFileSync(path.join(ROOT, 'mau', 'test_c_public.md'), 'utf8');
+  const kb = ctx.docKB(raw);
+  assert.deepEqual([...kb.canh.map(c => c.id)], ['ngoai_cong_ty', 'duong_canh_cty', 'don_canh_sat', 'tiep_dan_cong_an']);
+  const tl = ctx.dungKB(kb, kb.loi.map(() => 2.0));
+  assert.ok(tl.shots.some(s => s.k === 'the'));
+  assert.ok(tl.shots.some(s => s.k === 'qua_vai'));
+  assert.ok(tl.shots.some(s => s.tuKhoa));
+});
+
+// 7. Test D - Village Story
+check('Test D: Village story', () => {
+  const raw = fs.readFileSync(path.join(ROOT, 'mau', 'test_d_village.md'), 'utf8');
+  const kb = ctx.docKB(raw);
+  assert.equal(kb.theGioi, 'countryside_world');
+  assert.deepEqual([...kb.canh.map(c => c.id)], ['cong_lang', 'duong_lang', 'san_nha_que', 'nha_que_trong']);
+  assert.equal(kb.canh[1].b, 'chieu', 'Phải giữ nguyên buổi chiều khi đi từ cổng làng sang đường làng');
+  assert.equal(kb.canh[3].b, 'nha', 'Chuyển sang đêm phải cập nhật buổi đúng');
+  const tl = ctx.dungKB(kb, kb.loi.map(() => 2.0));
+  assert.ok(tl.shots.some(s => s.k === 'pan'));
+});
+
+// 8. Test E - Custom VẼ CẢNH:
+check('Test E: Custom location via Markdown VẼ CẢNH:', () => {
+  const raw = fs.readFileSync(path.join(ROOT, 'mau', 'test_e_custom.md'), 'utf8');
+  const kb = ctx.docKB(raw);
+  assert.equal(kb.canh.length, 1);
+  assert.ok(kb.canh[0].id.startsWith('tu_'));
+  assert.ok(ctx.DIA_DIEM[kb.canh[0].id], 'Cảnh tự vẽ phải được đồng bộ vào DIA_DIEM');
+  const tl = ctx.dungKB(kb, kb.loi.map(() => 2.0));
+  assert.ok(tl.shots.length > 0);
+});
+
+// 9. Determinism check (quan trọng cho chunk render song song trên GitHub Actions)
+check('Chunk render determinism (timeline + camera)', () => {
+  const raw = fs.readFileSync(path.join(ROOT, 'mau', 'test_b_neighborhood.md'), 'utf8');
+  const runOnce = () => {
+    const kb = ctx.docKB(raw);
+    const dai = kb.loi.map(() => 2.15);
+    const tl = ctx.dungKB(kb, dai);
+    const cams = tl.shots.map(s => {
+      const c = tl.canh[s.ci], D = ctx.KHO[c.id];
+      const P = Object.values(c.P).filter(p => p.cho);
+      return ctx.mayQuay(s, c, D, P, (s.t0 + s.t1) / 2);
+    });
+    return JSON.stringify({ T: tl.T, shots: tl.shots.length, cams });
+  };
+  assert.equal(runOnce(), runOnce());
+});
+
+// 10. Everyday Supporting Cast & Profession Props/Actions
+check('Everyday supporting cast, distinct visuals, props & tea stall vendor', () => {
+  const ids = ['co_ban_xoi', 'ba_tra_da', 'chi_ban_hoa_qua', 'chu_xe_om', 'co_ban_banh_mi', 'chu_ban_pho', 'co_tap_hoa', 'anh_cong_an', 'chu_csgt', 'bac_to_truong'];
+  const sigs = new Set();
+  for (const id of ids) {
+    const v = ctx.VAI[id];
+    assert.ok(v && v.loaiVai === 'phu_quen', `Thiếu vai phụ quen mặt ${id}`);
+    // Đảm bảo mỗi nhân vật có ngoại hình khác biệt (không phải bản sao chỉ đổi màu áo)
+    const sig = JSON.stringify([v.toc, v.toc_, v.sc, v.bung || 0, v.non || 0, v.mu && v.mu.id, v.mat && v.mat.gia, v.mat && v.mat.kinh, v.mat && v.mat.mep]);
+    sigs.add(sig);
+  }
+  assert.equal(sigs.size, ids.length, 'Các nhân vật đời thường phải có tạo hình phân biệt rõ ràng');
+  assert.equal(ctx.KHO.quan_tra_da.thu[0], 'ba_tra_da', 'Quán trà đá phải dùng bà bán trà đá làm nhân vật mặc định');
+  assert.ok(ctx.DIA_DIEM.quan_tra_da.goiYVai.includes('ba_tra_da'));
+  for (const p of ['xung_xoi', 'goi_xoi', 'am_tra', 'phich_nuoc', 'khay_tra', 'can_dia', 've_so']) assert.ok(ctx.VAT[p], `Thiếu đạo cụ ${p}`);
+  for (const c of ['rót trà', 'gói hàng', 'cân hàng', 'lau cốc', 'mời khách']) assert.ok(ctx.CUCHI[c], `Thiếu cử chỉ ${c}`);
+  // Kịch bản dùng cô bán xôi + bà bán trà đá qua 2 lần parse giữ nguyên ID và giọng
+  const s1 = `TÊN: Sáng mua xôi uống trà đá\nCẢNH: vỉa hè cạnh công ty, sáng | Cô Bảy Bán Xôi (cầm xửng xôi, gói hàng), Hùng IT\nCô Bảy Bán Xôi (cười): Xôi xéo nóng hổi đây cháu ơi!\nCẢNH: quán trà đá | Bà Tám Trà Đá (cầm ấm trà, rót trà), Hùng IT\nBà Tám Trà Đá (cười): Ngồi xuống uống cốc trà đá mát ruột nào cháu!`;
+  const kb1 = ctx.docKB(s1), kb2 = ctx.docKB(s1);
+  assert.equal(kb1.vai['Cô Bảy Bán Xôi'], 'co_ban_xoi');
+  assert.equal(kb1.vai['Bà Tám Trà Đá'], 'ba_tra_da');
+  assert.equal(kb1.vai['Cô Bảy Bán Xôi'], kb2.vai['Cô Bảy Bán Xôi']);
+  assert.equal(kb1.vai['Bà Tám Trà Đá'], kb2.vai['Bà Tám Trà Đá']);
+  const tl = ctx.dungKB(kb1, kb1.loi.map(() => 2.0));
+  assert.ok(tl.shots.length > 0);
+});
+
+// 11. Visual Storytelling (Hook styles, Intro styles + anti-repeat, Physical Impact, Transitions)
+check('Visual storytelling: hooks, intro styles, impact VFX & transitions', () => {
+  const s = `TÊN: Test hiệu ứng hình ảnh
+PHONG CÁCH: hài văn phòng
+VAI: Méo Cam = meo_cam; Hùng IT = hung_it; Bà Tám Trà Đá = ba_tra_da
+CẢNH: khu làm việc, sáng | Méo Cam, Hùng IT
+HOOK (sự cố): CẨN THẬN TRÊN ĐẦU! | XẤP HỒ SƠ RƠI NGAY LẬP TỨC
+GIỚI THIỆU (graffiti): Méo Cam | Chủ kênh
+GIỚI THIỆU (manga): Hùng IT | Dev công ty
+GIỚI THIỆU: Méo Cam | Không được lặp lại
+Hùng IT (sốc): Ủa cái gì rơi trúng đầu vậy?!
+HIỆU ỨNG: va chạm
+TỪ KHÓA: BỤP!
+CHUYỂN: zoom
+CẢNH: quán trà đá | Bà Tám Trà Đá, Hùng IT
+GIỚI THIỆU (điện ảnh): Bà Tám Trà Đá | Chủ quán
+BONG BÓNG (Bà Tám Trà Đá): Uống ngụm trà cho hoàn hồn cháu ơi!
+TỪ KHÓA: HẢ?!
+CHUYỂN: mực
+CẢNH: ngoài công ty | Méo Cam
+TWIST: HÓA RA LÀ HỢP ĐỒNG TĂNG LƯƠNG!
+ĐẾM NGƯỢC: MỞ RA NGAY
+KẾT: Quá bất ngờ!`;
+  const kb = ctx.docKB(s);
+  const tl = ctx.dungKB(kb, kb.loi.map(() => 2.0));
+  const hookShot = tl.shots.find(x => x.k === 'hook');
+  assert.equal(hookShot.kieuHook, 'su_co');
+  const intros = tl.shots.filter(x => x.gioiThieu);
+  assert.equal(intros.length, 3, 'Méo Cam không bị giới thiệu lặp lại lần 2');
+  assert.deepEqual([...intros.map(x => x.kieuGT)], ['graffiti', 'manga', 'dien_anh']);
+  assert.ok(tl.shots.some(x => x.fx === 'va_cham' && x.rung >= 1.4));
+  assert.equal(tl.canh[1].chuyen, 'zoom');
+  assert.equal(tl.canh[2].chuyen, 'muc');
+});
+
+// 12. System-wide integrity & conflict/overlap audit
+check('Cross-system integrity & zero broken references', () => {
+  for (const k of Object.keys(ctx.NOI_)) assert.ok(ctx.KHO[k], `NOI_ orphan: ${k}`);
+  for (const [a, L] of Object.entries(ctx.KET_NOI)) {
+    assert.ok(ctx.KHO[a], `KET_NOI broken source: ${a}`);
+    for (const x of L) assert.ok(ctx.KHO[x.den], `KET_NOI broken target: ${x.den}`);
+  }
+  for (const [id, d] of Object.entries(ctx.DIA_DIEM)) {
+    for (const v of d.goiYVai || []) assert.ok(ctx.VAI[v], `goiYVai broken: ${id}->${v}`);
+  }
+  for (const [id, v] of Object.entries(ctx.VAI)) {
+    for (const p of v.doVat || []) assert.ok(ctx.VAT[p], `doVat broken: ${id}->${p}`);
+    if (v.mu) assert.ok(ctx.MU_[v.mu.id], `mu broken: ${id}->${v.mu.id}`);
+  }
+  for (const k of Object.keys(ctx.CU_KHAC)) assert.ok(ctx.CUCHI[k], `CU_KHAC orphan: ${k}`);
+  // Kiểm tra vai chính / phụ quen mặt không bị NGHE đè mất danh tính
+  const vaiConflicts = [];
+  for (const [id, v] of Object.entries(ctx.VAI)) {
+    if (!v.loaiVai) continue;
+    for (const g of [v.ten, ...(v.goi || [])]) {
+      const r = ctx.ghepVai(g, g);
+      if (r.id !== id) vaiConflicts.push(`${id}:"${g}"->${r.id}`);
+    }
+  }
+  assert.equal(vaiConflicts.length, 0, `VAI vs NGHE conflicts: ${vaiConflicts.join(', ')}`);
+});
+
+// 13. Karaoke subtitle check (cụm ngắn không nền, chạy chữ vàng từng từ)
+check('Karaoke subtitles: short chunks & per-word yellow sweep timing', () => {
+  const s = `TÊN: Test karaoke\nCẢNH: khu làm việc | Hùng IT\nHùng IT (cười): Hôm nay mình đi làm sớm tận năm phút nhưng vẫn bị sếp gọi lên phòng họp!`;
+  const kb = ctx.docKB(s);
+  const tl = ctx.dungKB(kb, [3.2]);
+  assert.ok(tl.phude.length >= 4, 'Câu dài phải tách thành nhiều cụm ngắn thay vì hiện cả câu');
+  for (const p of tl.phude) {
+    assert.ok(p.tu && p.tu.length >= 1 && p.tu.length <= 4, `Mỗi cụm karaoke chỉ 1-4 từ, nhận ${p.tu?.length}`);
+    for (let i = 0; i < p.tu.length; i++) {
+      assert.ok(p.tu[i].t1 > p.tu[i].t0);
+      if (i > 0) assert.ok(p.tu[i].t0 >= p.tu[i - 1].t1 - 1e-6);
+    }
+  }
+  const gMock = { save(){}, restore(){}, translate(){}, scale(){}, beginPath(){}, rect(){}, clip(){}, strokeText(){}, fillText(){}, measureText: s => ({ width: String(s||'').length * 24 }) };
+  ctx.vePhuDeKaraoke(gMock, tl.phude[0], (tl.phude[0].t0 + tl.phude[0].t1) / 2);
+});
+
+console.log(`PASS (${passed.length}/${passed.length}):\n- ${passed.join('\n- ')}`);

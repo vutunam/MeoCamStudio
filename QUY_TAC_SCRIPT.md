@@ -17,6 +17,8 @@ Mỗi dòng một khóa, dạng `KHÓA: giá trị`:
 | `KHUNG:` | Không | `DÒNG TRÊN | DÒNG DƯỚI` (hiển thị trên cùng khung hình dọc) |
 | `NGƯỜI KỂ:` | Không | `Tên (giọng <tên giọng>)` — mặc định **`Adam bựa`** |
 | `VAI:` | Nên có | `Tên hiển thị = mã_vai[, giọng <tên giọng>]; Tên 2 = mã_vai_2; ...` (phân tách bằng `;`) |
+| `THẾ GIỚI:` | Không | Chọn thế giới ưu tiên khi phân giải địa điểm (`meocam_company`, `everyday_world`, `countryside_world`, `fairy_tale_world`) |
+| `PHONG CÁCH:` | Không | Preset đạo diễn: `hài văn phòng`, `đời thường`, `kịch tính` (mặc định: tự động) |
 | `NGUỒN:` | Không | Ghi chú nguồn / disclaimer hiển thị ở màn hình kết |
 
 ### 1.2. Phần thân kịch bản (Body)
@@ -34,7 +36,7 @@ Mỗi dòng là **một lệnh** độc lập:
 | `KỂ: <nội_dung> \| NỔI BẬT: <vai> [(cảm xúc, cử chỉ)]` | Lời kể nhấn mạnh 1 nhân vật với tia sáng & sao |
 | `KỂ: <nội_dung> \| GIỚI THIỆU: <vai> [(cảm xúc, cử chỉ)] [\| <chức_danh>]` | Lời kể kèm hào quang xoay, sao lấp lánh và bảng tên Anime |
 | `KỂ: <nội_dung> \| XOÁY: <chữ>` | Lời kể kèm chuyển cảnh xoáy chữ |
-| `HOOK: <tiêu_đề> [\| <phụ_đề>]` | **Mở đầu giữ chân (0–3s)**: tia sáng + rung máy + nhãn nổi `CHUYỆN LẠ VĂN PHÒNG` (dùng được sau `KỂ: ... \| HOOK: ...`) |
+| `HOOK [(kiểu)]: <tiêu_đề> [\| <phụ_đề>]` | **Mở đầu giữ chân (0–3s)**: hỗ trợ kiểu `sự cố`, `thoại`, `bí ẩn`, `xung đột`, `hài` (mặc định: REC kinetic; dùng được sau `KỂ: ... \| HOOK: ...`) |
 | `LUẬT: <luật_lạ_của_tập>` | **Thẻ Luật Công Ty** đóng dấu đỏ `BẮT BUỘC` (hiển thị nổi bật rồi tự ẩn để khung hình sạch, không che đầu nhân vật) |
 | `GIẤY: <tiêu_đề> \| <nội_dung> [\| <con_dấu>]` | **Tờ giấy / hợp đồng / thông báo** chạy chữ dần + ký tay + đập dấu đỏ (`ĐÃ KÝ`, `PHẢI LÀM`, `CHỐT ĐƠN`...; alias: `THÔNG BÁO:`, dùng được sau `KỂ: ... \| GIẤY: ...`) |
 | `TWIST: <chữ_lật_kèo>` | **Cú lật kèo kịch tính**: chớp màn hình + rung mạnh + tia tốc độ + chữ lớn (alias: `BẤT NGỜ:`, dùng được sau `KỂ: ... \| TWIST: ...`) |
@@ -42,8 +44,15 @@ Mỗi dòng là **một lệnh** độc lập:
 | `ĐẾM NGƯỢC: <nhãn>` | Đếm ngược `3 → 2 → 1` kèm tiếng `tách` tăng kịch tính |
 | `<Tên vai> (<cảm xúc, cử chỉ>): <lời thoại>` | Thoại trực tiếp của nhân vật bằng giọng riêng của vai đó |
 | `[<Tên vai>: <cử chỉ, cảm xúc>]` | Hành động không thoại |
-| `GIỚI THIỆU: <vai> [(cảm xúc, cử chỉ)] [\| <chức_danh>]` | Cảnh giới thiệu nhân vật riêng (hào quang + sao + bảng tên Anime) |
-| `HIỆU ỨNG: <loại>` | Chèn hạt hiệu ứng cảm xúc (`lấp lánh`, `sốc`, `tim`, `giận`, `ý tưởng`, `mồ hôi`, `chóng mặt`, `buồn nôn`) |
+| `GIỚI THIỆU [(kiểu)]: <vai> [(cảm xúc, cử chỉ)] [\| <chức_danh>]` | Cảnh giới thiệu nhân vật riêng (`graffiti`, `anime`, `manga`, `điện ảnh`, `hài`; tự luân phiên & chống lặp giới thiệu cùng 1 nhân vật) |
+| `HIỆU ỨNG: <loại>` | Chèn hạt hiệu ứng cảm xúc (`lấp lánh`, `sốc`, `tim`, `giận`, `ý tưởng`, `mồ hôi`, `chóng mặt`, `buồn nôn`, `hỏi chấm`, `ngại đỏ`, `mắt xoáy`, `nổ tung`, `va chạm`, `đóng băng`) |
+| `CHUYỂN: <kiểu>` | Chuyển cảnh cho `CẢNH:` tiếp theo (`cắt`, `vút`, `graffiti`, `chéo`, `mực`, `chớp`, `manga`, `zoom`, `hình`, `đập`, `mờ`) |
+| `MÁY: <góc> [\| <vai>]` | Chỉ định góc máy (`toàn cảnh`, `rộng`, `trung`, `cận`, `siêu cận`, `hai người`, `nhóm`, `qua vai`, `phản ứng`, `theo sát`, `dolly vào`, `dolly ra`, `pan`, `nghiêng`) |
+| `HÀNH ĐỘNG: <vai> \| <b1> -> <b2>` | Chuỗi hành động tuần tự (vd `ngồi -> gọi món`, `trả tiền -> đứng dậy`) |
+| `NHÃN NƠI: <chữ>` | Nhãn địa điểm nổi góc trên |
+| `TỪ KHÓA: <chữ>` | Chữ nhấn impact bật lớn giữa khung hình |
+| `BONG BÓNG (<vai>): <chữ>` | Bong bóng thoại/suy nghĩ kiểu comic |
+| `THẺ: <tiêu đề> \| <nội dung>` | Thẻ thông báo tái sử dụng |
 | `ĐẶT: <đồ_1>, <đồ_2>` | Đặt thêm đạo cụ dưới sàn trong cảnh hiện tại |
 | `CHỮ: <chữ>` / `DẤU: <chữ>` | Hiển thị chữ nhấn mạnh trên màn hình |
 | `NGHĨ (<vai>): <chữ>` | Suy nghĩ của nhân vật |
@@ -100,6 +109,20 @@ Mỗi dòng là **một lệnh** độc lập:
 | `shipper_cty` | Anh Shipper | `shipper`, `anh shipper`, `giao hàng`, `người giao hàng` | Áo khoác cam, mũ bảo hiểm cam |
 | `khach_hang` | Khách VIP | `khách vip`, `khách hàng`, `chị khách`, `đối tác`, `sếp khách` | Vest/váy đỏ đô sang trọng, tóc dài |
 
+### 3.1b. Nhóm nhân vật đời thường quen mặt (Recurring Supporting Cast — không bị tự đổi ngoại hình)
+| Mã vai | Tên hiển thị | Từ khóa nhận diện | Đặc điểm & đạo cụ đặc trưng |
+| :--- | :--- | :--- | :--- |
+| `co_ban_xoi` | Cô Bảy Bán Xôi | `cô bán xôi`, `bà bán xôi`, `cô bảy bán xôi`, `người bán xôi`, `hàng xôi` | Nón lá, áo bà ba xanh rêu, tạp dề kem (`xung_xoi`, `goi_xoi`) |
+| `ba_tra_da` | Bà Tám Trà Đá | `bà bán trà đá`, `bà tám trà đá`, `bà tám`, `chủ quán trà đá`, `bà bán nước` | Tóc búi bạc, kính lão, áo hoa tím, tạp dề xanh (`am_tra`, `khay_tra`, `phich_nuoc`) |
+| `chi_ban_hoa_qua` | Chị Hoa Trái Cây | `chị bán hoa quả`, `cô bán hoa quả`, `bà bán trái cây`, `bán trái cây` | Mũ rơm, sơ mi caro cam, tạp dề xanh (`can_dia`, `gio`, `qua`) |
+| `chu_xe_om` | Chú Tư Xe Ôm | `chú xe ôm`, `bác xe ôm`, `anh xe ôm`, `tài xế xe ôm`, `tài xế công nghệ` | Mũ bảo hiểm & áo khoác xanh lá, ria mép (`dien_thoai_`, `mu`) |
+| `co_ban_banh_mi` | Cô Tư Bánh Mì | `cô bán bánh mì`, `bà bán bánh mì`, `người bán bánh mì`, `xe bánh mì` | Băng đô đỏ, áo kem, tạp dề đỏ đô (`banh_mi`, `tui_do`) |
+| `chu_ban_pho` | Bác Thành Phở | `bác bán phở`, `chú bán phở`, `chủ quán phở`, `bác thành`, `đầu bếp phở` | Tóc muối tiêu, ria mép, sơ mi trắng, tạp dề xanh đậm (`noi_canh`, `dua`) |
+| `co_tap_hoa` | Cô Hạnh Tạp Hóa | `cô tạp hóa`, `bà tạp hóa`, `chủ tiệm tạp hóa`, `chủ cửa hàng` | Kính, áo hoa xanh ngọc, tạp dề nâu (`tui_do`, `tien`) |
+| `anh_cong_an` | Anh Tuấn Công An | `anh công an`, `chú công an`, `công an phường`, `cảnh sát khu vực` | Mũ kê pi & quân phục xanh lá (`bang_ke_hoach`, `the_nhan_vien`) |
+| `chu_csgt` | Chú Hùng CSGT | `csgt`, `cảnh sát giao thông`, `chú giao thông`, `anh giao thông` | Mũ kê pi & quân phục vàng nhạt, ria mép (`bang_ke_hoach`, `loa_tay`) |
+| `bac_to_truong` | Bác Lâm Tổ Trưởng | `tổ trưởng`, `tổ trưởng dân phố`, `bác tổ trưởng`, `trưởng khu phố` | Tóc bạc, kính, râu ngắn, mũ phớt nâu, sơ mi caro (`loa_tay`, `tap_ho_so`) |
+
 ### 3.2. Nhóm nhân vật đời thường / công sở bổ sung
 | Mã vai | Tên hiển thị | Từ khóa nhận diện |
 | :--- | :--- | :--- |
@@ -149,11 +172,17 @@ Cú pháp: `VẼ NGƯỜI: <tên> = <người gốc>, <áo + màu>, <quần/váy
 - `vp_thang_may` — Hành lang thang máy (`thang máy`, `hành lang`, `chờ thang máy`, `sảnh thang máy`)
 - `van_phong` — Văn phòng Méo Cam Studio (`văn phòng`, `méo cam studio`, `studio`, `phòng làm việc`)
 
-**Ngoài văn phòng:**
+**Ngoài văn phòng & Lân cận:**
 - `ngoai_cong_ty` — Ngoài tòa nhà công ty (`ngoài công ty`, `ngoài văn phòng`, `trước công ty`, `cổng công ty`, `tòa nhà công ty`, `tan làm`)
+- `via_he_cty` — Vỉa hè cạnh công ty (`vỉa hè công ty`, `lề đường`, `đi bộ vỉa hè`)
+- `duong_canh_cty` — Đường cạnh công ty (`đường trước công ty`, `mặt đường`, `đường lớn`, `ngã tư`)
 - `san_thuong_cty` — Sân thượng công ty (`sân thượng`, `ban công`, `ban công công ty`, `rooftop`)
 - `ham_xe_cty` — Hầm gửi xe công ty (`hầm xe`, `bãi xe`, `gửi xe`, `nhà xe công ty`, `lấy xe`)
 - `quan_tra_da` — Quán trà đá vỉa hè (`trà đá`, `quán trà đá`, `vỉa hè`, `cà phê vỉa hè`, `chém gió`)
+- `quan_pho` — Quán phở bún (`quán phở`, `quán bún`, `quán bún bò`, `tiệm phở`)
+- `tiep_dan_cong_an` — Quầy tiếp dân công an (`phòng tiếp dân`, `tiếp dân công an`, `quầy công an`, `phòng trực ban`)
+- `cong_lang` — Cổng làng quê (`cổng làng`, `đầu làng quê`, `lối vào làng`)
+- `duong_lang` — Đường làng quê (`đường làng`, `con đường làng`, `ngõ làng`, `đường quê`)
 
 ### 4.2. Bối cảnh đô thị / đời sống
 `pho_dem` (Phố đêm), `cua_hang` (Cửa hàng tiện lợi), `quan_mi` (Quán phở & mì), `ga_tau` (Ga tàu điện), `san_bay` (Sân bay), `may_bay` (Trong máy bay), `lop_hoc` (Lớp học), `cong_truong` (Cổng trường đại học), `xuong` (Xưởng làm việc), `phong_tro` (Phòng trọ), `phong_giat` (Phòng giặt đồ), `nha_ba_chu` (Nhà bà chủ / phòng khách), `san_nha_que` (Sân nhà ở quê), `nha_que_trong` (Trong nhà, mâm cơm), `canh_dong` (Cánh đồng làng quê).
@@ -206,7 +235,7 @@ trần: <món treo trần>
 
 - **Di chuyển & vận động:** `đi` (`bước đi`, `đi bộ`, `kéo vali`, `đạp xe`, `đi ra`, `bỏ đi`), `chạy` (`chạy vội`, `chạy theo`, `chạy nhanh`), `chạy nước rút` (`chạy bán sống bán chết`, `bỏ chạy`), `đi vào` (`bước vào`, `vào`), `nhảy` (`nhảy lên`, `bật nhảy`), `nhảy mừng` (`tung tăng`), `nhảy cẫng` (`nhảy cao`, `nhảy tưng tưng`), `lén lút` (`rình`, `nhòm`, `nhón chân`), `bật ngửa` (`xỉu ngang`, `ngã ngửa`), `quay lưng` (`quay đi`, `quay mặt`), `quỳ`, `ngồi` (`ngồi xuống`, `ngồi bệt`, `ngồi một mình`).
 - **Hoạt động văn phòng:** `ký giấy` (`ký tên`, `ký`, `đặt bút ký`, `viết giấy`), `đóng dấu` (`đập dấu`, `cộp dấu`, `đóng mộc`), `in máy` (`photo`, `in tài liệu`, `đứng máy in`, `bấm máy in`), `đập bàn` (`vỗ bàn`), `tung giấy` (`ném giấy`, `quăng hồ sơ`, `xé giấy`), `bắt tay` (`chốt kèo`), `gõ máy` (`đánh máy`, `gõ phím`, `gõ laptop`, `làm máy tính`), `làm việc`, `chỉ bảng` (`thuyết trình`, `trình bày`, `giảng`, `chỉ màn hình`), `uống cà phê` (`uống cafe`, `uống nước`, `nhâm nhi`), `vươn vai` (`duỗi người`, `giãn cơ`), `ngáp` (`buồn ngủ`, `ngủ gật`), `suy nghĩ` (`nghĩ`, `chống cằm`, `tính toán`, `viết`, `đọc sách`, `học`), `gọi điện` (`nghe điện`, `nghe máy`, `gọi video`), `xem điện thoại` (`nhắn tin`, `đọc tin`, `lướt`, `cầm điện thoại`, `chụp ảnh`), `cầm hộ chiếu` (`giơ vé`, `cầm vé`, `visa`).
-- **Phản ứng & tương tác:** `nói` (`kể`, `hỏi`, `thì thầm`, `la`), `chỉ tay` (`chỉ`), `che miệng` (`bịt miệng`), `đưa tay` (`đưa`, `trao`, `mời`, `chìa`, `đỡ`), `nhìn tay`, `đút túi`, `khoanh tay`, `chống nạnh`, `giơ tay` (`ăn mừng`, `reo`), `giơ cao`, `vẫy tay` (`vẫy`, `chào tay`, `tạm biệt`), `ôm đầu` (`vò đầu`, `gãi đầu`), `cúi chào` (`cúi đầu`, `cúi gập`, `chào`, `xin lỗi`), `gật đầu`, `lắc đầu`, `vỗ tay`, `ôm`, `chắp tay` (`van xin`, `cầu xin`, `lạy`, `khấn`), `tát` (`đánh`), `thở dài`, `run` (`run rẩy`, `rét`), `lau nước mắt` (`quệt nước mắt`, `dụi mắt`), `lau mồ hôi` (`lau trán`), `giật mình` (`hoảng hốt`, `giật nảy`, `hốt hoảng`), `chóng mặt` (`choáng`, `hoa mắt`, `xây xẩm`), `buồn nôn` (`mắc ói`, `nôn nao`), `giận hờn` (`dỗi`, `hờn dỗi`, `quay mặt dỗi`), `bê bát` (`bê`, `bưng`), `ăn` (`ăn mì`, `ăn cơm`, `uống`, `húp`), `làm phép` (`vung gậy`, `hóa phép`).
+- **Phản ứng & tương tác:** `nói` (`kể`, `hỏi`, `thì thầm`, `la`), `chỉ tay` (`chỉ`), `che miệng` (`bịt miệng`), `đưa tay` (`đưa`, `trao`, `mời`, `chìa`, `đỡ`), `nhận đồ` (`đón lấy`, `nhận lấy`), `gọi món` (`đặt món`, `order`), `phục vụ` (`bưng đồ`, `dọn món`), `trả tiền` (`thanh toán`, `tính tiền`), `rót trà` (`rót nước`, `pha trà`), `gói hàng` (`gói xôi`, `bọc hàng`, `múc xôi`), `cân hàng` (`cân hoa quả`, `cân trái cây`), `lau cốc` (`rửa cốc`, `lau ly`), `mời khách` (`chào khách`, `mời vào`), `bấm thang máy` (`gọi thang máy`), `chờ đợi` (`đứng chờ`, `chờ xe`), `nhìn quanh` (`ngó nghiêng`, `quan sát`), `chào nghiêm` (`báo cáo`), `đứng dậy` (`đứng lên`, `rời ghế`), `nhìn tay`, `đút túi`, `khoanh tay`, `chống nạnh`, `giơ tay` (`ăn mừng`, `reo`), `giơ cao`, `vẫy tay` (`vẫy`, `chào tay`, `tạm biệt`), `ôm đầu` (`vò đầu`, `gãi đầu`), `cúi chào` (`cúi đầu`, `cúi gập`, `chào`, `xin lỗi`), `gật đầu`, `lắc đầu`, `vỗ tay`, `ôm`, `chắp tay` (`van xin`, `cầu xin`, `lạy`, `khấn`), `tát` (`đánh`), `thở dài`, `run` (`run rẩy`, `rét`), `lau nước mắt` (`quệt nước mắt`, `dụi mắt`), `lau mồ hôi` (`lau trán`), `giật mình` (`hoảng hốt`, `giật nảy`, `hốt hoảng`), `chóng mặt` (`choáng`, `hoa mắt`, `xây xẩm`), `buồn nôn` (`mắc ói`, `nôn nao`), `giận hờn` (`dỗi`, `hờn dỗi`, `quay mặt dỗi`), `bê bát` (`bê`, `bưng`), `ăn` (`ăn mì`, `ăn cơm`, `uống`, `húp`), `làm phép` (`vung gậy`, `hóa phép`).
 
 ---
 
@@ -217,6 +246,8 @@ Dùng trong ngoặc bằng động từ + tên đồ (ví dụ `cầm laptop`, `
 - **Đạo cụ văn phòng (`cam_tay2.js`):**
   - Một tay (`mot`): `ly_cafe` (ly cà phê), `the_nhan_vien` (thẻ nhân viên), `mic_quay` (micro thu âm), `con_dau` (con dấu đỏ), `loa_tay` (loa cầm tay)
   - Hai tay (`hai`): `tap_ho_so` (tập hồ sơ), `hop_com` (hộp cơm trưa), `bang_ke_hoach` (bảng kế hoạch), `xap_giay` (xấp giấy in), `giay_ky` (tờ giấy ký), `tai_lieu_do` (bìa trình ký)
+- **Đạo cụ nghề nghiệp đời thường (`cam_tay2.js`):**
+  - `xung_xoi` (xửng xôi), `goi_xoi` (gói xôi lá chuối), `am_tra` (ấm trà), `phich_nuoc` (phích nước nóng), `khay_tra` (khay trà đá), `can_dia` (cân đĩa hoa quả), `ve_so` (xấp vé số)
 - **Cầm một tay (`mot`):** `tien` (tiền), `phong_bi` (phong bì), `hoa` (bó hoa), `coc` (cốc nước), `chia_khoa` (chìa khóa), `qua` (quả táo), `but` (cây bút), `mic` (micro), `keo` (cái kéo), `luoc` (cái lược), `may_say` (máy sấy tóc), `guong_tay` (cái gương), `den_pin` (đèn pin), `dao` (con dao), `dua` (đôi đũa), `banh_mi` (bánh mì), `kem` (cây kem), `chuoi` (nải chuối), `ngo` (bắp ngô), `chai` (chai rượu), `lo_thuoc` (lọ thuốc), `sao` (cây sáo), `dien_thoai_` (điện thoại cũ), `dong_ho_` (đồng hồ), `nhan` (chiếc nhẫn), `kinh_lup` (kính lúp), `bua` (cái búa), `quat_giay` (quạt giấy), `the` (tấm thẻ), `ban_la` (bàn là).
 - **Cầm hai tay (`hai`):** `giay` (tờ giấy), `sach` (quyển sách), `giay_khen` (bằng khen), `buc_anh` (bức ảnh), `hop_qua` (hộp quà), `banh` (bánh sinh nhật), `may_anh` (máy ảnh), `laptop` (máy tính), `ca` (con cá), `noi_` (nồi cơm), `gau_bong` (gấu bông), `noi_canh` (nồi canh), `meo` (con mèo), `cho` (con chó), `tho` (con thỏ), `heo` (con lợn), `ga` (con gà), `pizza` (bánh pizza), `dia_do_an` (đĩa đồ ăn), `dua_hau` (quả dưa hấu), `dan_ghi_ta` (đàn ghi ta), `trong_` (cái trống), `bong_da` (quả bóng), `khan` (cái khăn), `ao` (cái áo), `giay_` (đôi giày), `mu` (cái mũ), `bao` (bao gạo), `cup` (chiếc cúp), `bang_go` (tấm biển), `em_be` (em bé), `binh_hoa` (bình hoa), `ro_bot` (rô bốt).
 - **Vật dài (`dai`):** `riu` (rìu), `riu_vang` (rìu vàng), `riu_bac` (rìu bạc), `gay` (cây gậy), `gay_phep` (gậy phép), `choi` (cây chổi), `kiem` (thanh kiếm), `o` (cái ô), `can_cau` (cần câu), `cuoc` (cái cuốc), `co` (lá cờ), `may_hut_bui` (máy hút bụi).

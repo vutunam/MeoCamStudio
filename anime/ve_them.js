@@ -76,7 +76,7 @@ function docVe(s){for(const k in NGHE_TU)delete NGHE_TU[k];for(const k of Object
     anh(g){this.ve_=g;},dung(L){const S_=this,g=S_.ve_,A=f=>{const i=(S_.o_=(S_.o_||0)+1)-1,x=(i%8)*256,y=((i/8|0)%8)*256;if(g){g.save();g.translate(x,y);g.beginPath();g.rect(0,0,256,256);g.clip();g.textAlign='center';g.textBaseline='middle';f(g);g.restore();}return[(x+2)/2048,(y+2)/2048,(x+254)/2048,(y+254)/2048];};S_.o_=0;
      if(ngoai){datNen(L,sn,9,-1.6,14,kieu||13);if(co_)thamCo(L,-8,8,3.4,12,3600,{hoa:.03});}else phongHop(L,{x:2.7,z:5,h:3,t:tg,s:sn,sm:kieu,tr_:mix(tg,'#ffffff',.5)});
      for(const[c,l]of b.L)try{khoiVe(L,c,l,A,{canh:1,dem:buoi==='dem',sau:ngoai?6:4.995});}catch(e){}if(!ngoai)for(const x of[-1.2,1.2])if(buoi!=='dem')L.hop(x-.5,2.96,1.9,x+.5,3.0,2.15,'#ffffff',6);}};NOI_[ma]=[t];}}
- for(const t of nguoi)ten.push({loai:'nguoi',ten:t,id:ghepVai(t,t).id});return{con:D.join('\n'),ten,loi};}
+ for(const t of nguoi)ten.push({loai:'nguoi',ten:t,id:ghepVai(t,t).id});if(typeof dongBoDiaDiem==='function')dongBoDiaDiem();return{con:D.join('\n'),ten,loi};}
 // câu lệnh nhờ AI vẽ những thứ còn thiếu
 const lenhVe=(T,truyen='')=>`Bạn là người dựng cảnh cho phim hoạt hình. Hãy dựng những thứ sau:
 ${T.map(x=>`- ${{canh:'CẢNH',do:'ĐỒ',nguoi:'NGƯỜI'}[x.loai]}: ${x.ten}${x.bu?` (buổi ${x.bu})`:''}`).join('\n')}
