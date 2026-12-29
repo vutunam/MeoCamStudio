@@ -33,12 +33,12 @@ function taoRNG(seed){
 const BIA_BO_CUC=[
  {id:'hero_closeup',ten:'Hero Close-up',maxVai:1,canProp:0,cam:{z:-.2,f:2280,hor:920,y:1.30},slots:[{x:0,z:2.55,yaw:-.12,sc:1.08}],titlePos:'bottom'},
  {id:'confrontation',ten:'Character Confrontation',maxVai:2,canProp:0,cam:{z:-.8,f:1720,hor:900,y:1.32},slots:[{x:-.68,z:2.75,yaw:-.62,sc:1.02},{x:.68,z:2.75,yaw:.62,sc:1.02}],titlePos:'top_bottom'},
- {id:'group_comedy',ten:'Group Comedy',maxVai:6,canProp:1,cam:{z:-1.35,f:1420,hor:930,y:1.34},slots:[{x:0,z:2.55,yaw:0,sc:1.04},{x:-.92,z:2.95,yaw:-.45,sc:.96},{x:.92,z:2.95,yaw:.45,sc:.96},{x:-.46,z:3.55,yaw:-.2,sc:.90},{x:.46,z:3.55,yaw:.2,sc:.90},{x:0,z:4.1,yaw:0,sc:.86}],titlePos:'bottom'},
- {id:'giant_prop',ten:'Giant Prop',maxVai:2,canProp:1,giantProp:1,cam:{z:-1.0,f:1680,hor:930,y:1.30},slots:[{x:-.62,z:2.75,yaw:-.35,sc:1.0},{x:.72,z:3.05,yaw:.42,sc:.92}],titlePos:'bottom'},
- {id:'cinematic_scene',ten:'Cinematic Story Scene',maxVai:3,canProp:1,cam:{z:-1.45,f:1380,hor:950,y:1.36},slots:[{x:-.45,z:2.65,yaw:-.2,sc:1.0},{x:.65,z:3.0,yaw:.32,sc:.95},{x:-1.15,z:3.2,yaw:-.4,sc:.90}],titlePos:'top_bottom'},
- {id:'chaos_comedy',ten:'Chaos Composition',maxVai:3,canProp:1,chaos:1,cam:{z:-1.1,f:1580,hor:910,y:1.32,tilt:.06},slots:[{x:-.08,z:2.50,yaw:-.18,sc:1.06},{x:-.95,z:2.90,yaw:-.52,sc:.95},{x:.95,z:2.85,yaw:.55,sc:.95}],titlePos:'bottom'},
+ {id:'group_comedy',ten:'Group Comedy',maxVai:6,canProp:1,cam:{z:-1.40,f:1380,hor:930,y:1.34},slots:[{x:0,z:2.55,yaw:0,sc:1.04},{x:-.78,z:2.95,yaw:-.42,sc:.94},{x:.78,z:2.95,yaw:.42,sc:.94},{x:-.44,z:3.55,yaw:-.2,sc:.88},{x:.44,z:3.55,yaw:.2,sc:.88},{x:0,z:4.1,yaw:0,sc:.84}],titlePos:'bottom'},
+ {id:'giant_prop',ten:'Giant Prop',maxVai:2,canProp:1,giantProp:1,cam:{z:-1.0,f:1640,hor:930,y:1.30},slots:[{x:-.58,z:2.75,yaw:-.35,sc:1.0},{x:.66,z:3.05,yaw:.42,sc:.92}],titlePos:'bottom'},
+ {id:'cinematic_scene',ten:'Cinematic Story Scene',maxVai:3,canProp:1,cam:{z:-1.45,f:1360,hor:950,y:1.36},slots:[{x:-.38,z:2.65,yaw:-.18,sc:1.0},{x:.62,z:3.0,yaw:.30,sc:.94},{x:-.86,z:3.25,yaw:-.36,sc:.88}],titlePos:'top_bottom'},
+ {id:'chaos_comedy',ten:'Chaos Composition',maxVai:3,canProp:1,chaos:1,cam:{z:-1.20,f:1500,hor:910,y:1.32,tilt:.05},slots:[{x:-.04,z:2.52,yaw:-.15,sc:1.04},{x:-.76,z:2.95,yaw:-.48,sc:.92},{x:.76,z:2.92,yaw:.48,sc:.92}],titlePos:'bottom'},
  {id:'split_contrast',ten:'Split Composition',maxVai:2,canProp:1,split:1,cam:{z:-.6,f:1850,hor:910,y:1.30},slots:[{x:-.64,z:2.65,yaw:-.15,sc:1.02},{x:.64,z:2.65,yaw:.15,sc:1.02}],titlePos:'bottom'},
- {id:'promo_poster',ten:'Promotional Poster',maxVai:3,canProp:1,poster:1,cam:{z:-1.05,f:1660,hor:920,y:1.34},slots:[{x:0,z:2.48,yaw:-.08,sc:1.10},{x:-.88,z:3.05,yaw:-.35,sc:.92},{x:.88,z:3.05,yaw:.35,sc:.92}],titlePos:'bottom'}
+ {id:'promo_poster',ten:'Promotional Poster',maxVai:3,canProp:1,poster:1,cam:{z:-1.18,f:1540,hor:920,y:1.34},slots:[{x:0,z:2.52,yaw:-.08,sc:1.06},{x:-.74,z:3.08,yaw:-.32,sc:.90},{x:.74,z:3.08,yaw:.32,sc:.90}],titlePos:'bottom'}
 ];
 
 // 6 phong cách Typography chuyên biệt + bảng màu tương phản cao
@@ -75,7 +75,7 @@ function rutGonTieuDe(tenGoc,hookText,twistText){
 
 // Phân tích kịch bản đã parse (kb) — tái sử dụng hoàn toàn docKB(), không viết parser thứ 2
 function phanTichBia(kb){
- const vaiCount={},vaiCam={},vaiCu={},vaiSc={},props=[],envs=[],events=[];
+ const vaiCount={},vaiCam={},vaiCu={},vaiSc={},vaiProp={},props=[],envs=[],events=[];
  let hookText='',twistText='',luatText='',conflictCount=0;
  const allText=[];
  for(const c of kb.canh||[]){
@@ -89,8 +89,9 @@ function phanTichBia(kb){
    if(x.k==='giay'||x.k==='the')events.push('document');
    if(x.k==='kich_thuoc'){vaiSc[x.ten]=x.sc;events.push(x.sc>1.2?'giant':'tiny');}
    if(x.k==='fx'&&(x.loai==='va_cham'||x.loai==='no_tung'))events.push('chaos');
-   if(x.do&&typeof VAT==='object'&&VAT[x.do])props.push(x.do);
    const actor=x.ai||x.ten;
+   if(x.do&&typeof VAT==='object'&&VAT[x.do]){props.push(x.do);if(actor&&VAT[x.do].cam!=='dat'&&!vaiProp[actor])vaiProp[actor]=x.do;}
+   if(x.k==='trao'&&x.do&&typeof VAT==='object'&&VAT[x.do]&&VAT[x.do].cam!=='dat'){if(x.tu&&!vaiProp[x.tu])vaiProp[x.tu]=x.do;}
    if(actor){
     vaiCount[actor]=(vaiCount[actor]||0)+2;
     if(x.e){vaiCam[actor]=x.e;if(/tuc|gian|ngac|khoc|chong_mat|can_loi/.test(x.e))conflictCount++;}
@@ -98,7 +99,7 @@ function phanTichBia(kb){
    }
    for(const q of x.nguoi||[]){
     vaiCount[q.ten]=(vaiCount[q.ten]||0)+2;
-    if(q.do&&typeof VAT==='object'&&VAT[q.do])props.push(q.do);
+    if(q.do&&typeof VAT==='object'&&VAT[q.do]){props.push(q.do);if(VAT[q.do].cam!=='dat'&&!vaiProp[q.ten])vaiProp[q.ten]=q.do;}
     if(q.e)vaiCam[q.ten]=q.e;
     if(q.cu&&q.cu.length)vaiCu[q.ten]=q.cu[0];
    }
@@ -108,7 +109,8 @@ function phanTichBia(kb){
  const sortedVai=Object.entries(vaiCount).sort((a,b)=>b[1]-a[1]).map(([ten])=>{
   const id=(kb.vai&&kb.vai[ten])||'ban_nam';
   const v=typeof VAI==='object'&&VAI[id]?VAI[id]:VAI.nam;
-  return{ten,id:v.id||id,e:vaiCam[ten]||'ngac',cu:vaiCu[ten]||null,scMul:vaiSc[ten]||1,doVat:v.doVat||[]};
+  const sig=(v.doVat||[]).find(p=>typeof VAT==='object'&&VAT[p]&&VAT[p].cam!=='dat');
+  return{ten,id:v.id||id,e:vaiCam[ten]||'ngac',cu:vaiCu[ten]||null,scMul:vaiSc[ten]||1,prop:vaiProp[ten]||sig||null,doVat:v.doVat||[]};
  });
  // Nếu kịch bản không có nhân vật nào rõ, lấy mặc định từ vai hoặc meo_cam
  if(!sortedVai.length){

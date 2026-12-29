@@ -114,9 +114,11 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);
  a*=MS;sh*=MB;float nl=dot(n,l);
  vec3 hp=HM*(p-J[2]);
  if(m<1.5&&length(hp)<.42){vec3 fn=normalize(mix(n,HM_T(),0.));}
- // bong do tren nguoi
- float so=1.;float s=.03;if(nl>.02&&!(m>1.5&&m<2.5&&(TM*(p-J[0])).y<.40))for(int k=0;k<14;k++){float d=map(p+n*.012+l*s).x;so=min(so,9.*d/s);if(d<.002)break;s+=clamp(d,.02,.09);if(s>.9)break;}
- float w=min(fwidth(nl),.05)+.012;float li=smoothstep(.10-w,.10+w,nl)*((m>1.5&&m<2.5&&(TM*(p-J[0])).y<.40)?1.:smoothstep(.25,.45,so));
+ // bong do tren nguoi (tat self-shadow loang lo tren khuon mat va than ao)
+ bool laMat=m<1.5&&length(hp)<.42;
+ bool tatBong=laMat||(m>1.5&&m<2.5&&(TM*(p-J[0])).y<.40);
+ float so=1.;float s=.03;if(nl>.02&&!tatBong)for(int k=0;k<14;k++){float d=map(p+n*.012+l*s).x;so=min(so,9.*d/s);if(d<.002)break;s+=clamp(d,.02,.09);if(s>.9)break;}
+ float w=min(fwidth(nl),.05)+.012;float li=smoothstep(.10-w,.10+w,nl)*(tatBong?1.:(m>4.5&&m<5.5?mix(.55,1.,smoothstep(.25,.45,so)):smoothstep(.25,.45,so)));
  vec4 ink=vec4(0);
  if(m<1.5&&length(hp)<.42&&hp.z>.02){vec2 uv=vec2(hp.x/.53+.5,.5-(hp.y+.022)/.53);ink=texture(FACE,uv);li=max(li*.999,smoothstep(.2,.24,ink.a)*.0);}
  vec3 bp=TM*(p-J[0]);if(m>1.5&&m<2.5){vec2 uv=vec2(bp.x/.7*.5+.25+(n.z<0.?.5:0.),1.-(bp.y+.1)/.72);if(abs(bp.x)<.21)ink=texture(SHIRT,uv);}

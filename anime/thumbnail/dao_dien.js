@@ -28,12 +28,14 @@ function taoUngVien(info,layout,typoStyle,rng,idx){
   const sl=layout.slots[i]||layout.slots[layout.slots.length-1];
   const exprList=i===0?[ch.e||'ngac','ngac','tuc','vua','cuoi']:[ch.e||'cuoi','ngac','vua','can_loi','tuc'];
   const e=i===0?(ch.e||'ngac'):rng.pick(exprList);
-  const prop=(layout.canProp&&!layout.giantProp&&info.props[i])?info.props[i]:null;
+  const prop=(layout.canProp&&!layout.giantProp&&ch.prop&&typeof VAT==='object'&&VAT[ch.prop]&&VAT[ch.prop].cam!=='dat')?ch.prop:null;
+  let cu=chonCuChiBia({...ch,e},rng);
+  if(prop&&(cu==='giơ tay'||cu==='nhảy mừng'||cu==='ôm đầu'))cu='chỉ tay';
   return{
    ten:ch.ten,vai:ch.id,
-   x:sl.x+rng.range(-.06,.06),z:sl.z+rng.range(-.05,.05),
-   yaw:sl.yaw+rng.range(-.08,.08),sc:sl.sc*Math.max(.55,Math.min(1.45,ch.scMul||1)),
-   e,cu:chonCuChiBia({...ch,e},rng),prop,
+   x:sl.x+rng.range(-.04,.04),z:sl.z+rng.range(-.04,.04),
+   yaw:sl.yaw+rng.range(-.07,.07),sc:sl.sc*Math.max(.65,Math.min(1.28,ch.scMul||1)),
+   e,cu,prop,
    mo:/ngac|tuc|gian|het|cuoi/.test(e)?.65:0,nx:i===0?0:(i===1?.18:-.18)
   };
  });

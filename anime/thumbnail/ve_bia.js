@@ -107,8 +107,8 @@ function veHieuUngBia(g,cand,rng,layer){
   g.restore();
  }
  if(cand.badge){
-  const bx=cand.layout.titlePos==='top_bottom'?W-230:240,by=145;
-  veStickerBia(g,cand.badge,bx,by,-.08,pal.accent,'#ffffff');
+  const bx=cand.layout.titlePos==='top_bottom'?W-220:225,by=108;
+  veStickerBia(g,cand.badge,bx,by,-.06,pal.accent,'#ffffff');
  }
 }
 

@@ -35,7 +35,7 @@ function makeCtx() {
     const code = fs.readFileSync(path.join(ROOT, f), 'utf8');
     vm.runInContext(code, ctx, { filename: f });
   }
-  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, BIA_CFG, BIA_BO_CUC, BIA_TYPO_STYLES, SAFE_916, kiemTraAnToan916, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, dien_, tuThe, scaleCua, vePhuDeKaraoke, phanTichBia, rutGonTieuDe, chamDiemUngVien, taoBiaDaoDien, biaKB, getBiaInfo:()=>window.BIA_INFO, stubRender:()=>{layCanh=()=>({b:"nhaSang",P:{}});veCanh=()=>{};}})', ctx);
+  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, BIA_CFG, BIA_BO_CUC, BIA_TYPO_STYLES, SAFE_916, kiemTraAnToan916, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, tachChongDe, dien_, tuThe, scaleCua, vePhuDeKaraoke, phanTichBia, rutGonTieuDe, chamDiemUngVien, taoBiaDaoDien, biaKB, getBiaInfo:()=>window.BIA_INFO, stubRender:()=>{layCanh=()=>({b:"nhaSang",P:{}});veCanh=()=>{};}})', ctx);
 }
 
 const ctx = makeCtx();
@@ -404,6 +404,65 @@ Hùng IT (sốc): Ối giời ơi ngã rồi!`;
   const pMeo = c0.P['Méo Cam'];
   const safe = ctx.kiemTraAnToan916(camLow, [{ d: { vt: [pMeo.cho.x, 0, pMeo.cho.z], sc: 1 } }], true);
   assert.equal(safe.ok, true, `Vùng an toàn 9:16 báo lỗi: ${safe.canhBao.join(', ')}`);
+});
+
+// 18. Regression test từ phân tích video am-02: phòng họp 6 người không xuyên ghế, PHÓNG TO/HÀNH ĐỘNG tạo beat shot riêng, TRAO không dính ly qua cảnh, thumbnail không ghép nhầm đạo cụ
+check('Regression am-02: seated back-row z, beat shots, prop ownership & giant separation', () => {
+  const s = `TÊN: Ở cái văn phòng này, ai hét to nhất sẽ hóa khổng lồ
+THẾ GIỚI: meocam_company
+VAI: Méo Cam = meo_cam; Hùng IT = hung_it; Sếp Hoàng = sep_hoang; Chị Lan = chi_lan; Bé Na = be_na; Vy Content = vy_content; Bà Tám Trà Đá = ba_tra_da; Cô Bảy Bán Xôi = co_ban_xoi
+
+CẢNH: phòng họp | Sếp Hoàng, Chị Lan, Méo Cam, Hùng IT, Bé Na, Vy Content
+Sếp Hoàng (giận, đập bàn): Ai làm trễ deadline đứng lên ngay!
+PHÓNG TO: Sếp Hoàng | khổng lồ
+Hùng IT (sợ): Dạ em quên lưu file ạ!
+THU NHỎ: Hùng IT | tí hon
+
+CẢNH: quán trà đá | Bà Tám Trà Đá (cầm ấm trà, rót trà), Cô Bảy Bán Xôi (cầm xửng xôi), Hùng IT, Méo Cam
+Méo Cam (vui, cầm ly cà phê): Uống ngay cốc trà gừng nóng này đi anh!
+TRAO: Méo Cam -> Hùng IT | ly cà phê
+
+CHUYỂN: graffiti
+CẢNH: ngoài công ty | Sếp Hoàng, Hùng IT, Méo Cam
+Hùng IT (hét): SẾP ƠI CHO NGHỈ SỚM ĐI!
+PHÓNG TO: Hùng IT | 2.1
+Sếp Hoàng (sốc): Trời đất ơi cao quá!
+HÀNH ĐỘNG: Sếp Hoàng | lùi lại -> vấp ngã
+HIỆU ỨNG: va chạm
+TỪ KHÓA: RẦM!
+Méo Cam (cười): Chốt đơn nghỉ sớm!`;
+  const kb = ctx.docKB(s);
+  const tl = ctx.dungKB(kb, kb.loi.map(() => 2.0));
+  // 1. Phòng họp 6 người: 3 người đứng sau phải lùi hẳn sau hàng ghế (z >= 4.1)
+  const pHop = Object.values(tl.canh[0].P);
+  const dungSau = pHop.filter(p => !p.tuNgoi && p.ten !== 'Sếp Hoàng');
+  assert.ok(dungSau.length >= 2, 'Phải có người đứng hàng sau trong phòng họp 6 người');
+  for (const p of dungSau) assert.ok(p.cho.z >= 4.1, `${p.ten} đứng quá sát ghế (z=${p.cho.z})`);
+  // 2. Sếp Hoàng phóng to khi đang ngồi phải tự đứng dậy
+  assert.equal(tl.canh[0].P['Sếp Hoàng'].tuNgoi, 0, 'Sếp Hoàng phóng to phải đứng dậy tránh xuyên bàn');
+  // 3. Quán trà đá: Hùng IT là người nhận TRAO nên không được cầm sẵn ly_cafe từ đầu cảnh
+  const pHungTra = tl.canh[1].P['Hùng IT'];
+  assert.ok(!pHungTra.vat.some(v => v[0] < tl.canh[1].t0 && v[1] === 'ly_cafe'), 'Hùng IT không được cầm sẵn ly cà phê trước khi TRAO');
+  // 4. Sang Cảnh 3 (ngoài công ty), ly_cafe phải được reset, không dính tay Hùng IT
+  const pHungNgoai = tl.canh[2].P['Hùng IT'];
+  assert.ok(!pHungNgoai.vat.some(v => v[1] === 'ly_cafe'), 'Đạo cụ ly_cafe không được dính sang cảnh địa điểm khác');
+  // 5. TỪ KHÓA: RẦM! và HIỆU ỨNG: va chạm phải gắn vào shot hành động của Sếp Hoàng chứ không gắn ngược vào câu thoại Sếp Hoàng
+  const shotRam = tl.shots.find(sh => sh.tuKhoa === 'RẦM!');
+  assert.ok(shotRam && shotRam.fx === 'va_cham', 'RẦM! và va chạm phải gắn cùng shot hành động');
+  assert.equal(shotRam.k, 'hanh_dong', `RẦM! phải nằm trên shot hanh_dong, nhận ${shotRam.k}`);
+  // 6. tachChongDe tách 2 người khổng lồ đủ rộng & mayQuay theo L_pos nhắm đúng người nói
+  const fakeL = [
+    { p: tl.canh[2].P['Sếp Hoàng'], d: { vt: [-0.2, 0, 2.8], sc: 1.85 } },
+    { p: tl.canh[2].P['Hùng IT'], d: { vt: [0.2, 0, 2.8], sc: 2.10 } }
+  ];
+  ctx.tachChongDe(fakeL, ['Hùng IT']);
+  assert.ok(Math.abs(fakeL[1].d.vt[0] - fakeL[0].d.vt[0]) >= 1.4, '2 người khổng lồ phải được tách rộng tránh xuyên thân');
+  // 7. Thumbnail Director không được gán nhầm ấm trà / xửng xôi cho Méo Cam hay Sếp Hoàng
+  const infoBia = ctx.phanTichBia(kb);
+  const cMeo = infoBia.chars.find(x => x.ten === 'Méo Cam');
+  const cSep = infoBia.chars.find(x => x.ten === 'Sếp Hoàng');
+  assert.ok(!cMeo || (cMeo.prop !== 'am_tra' && cMeo.prop !== 'xung_xoi'), `Méo Cam bị gán nhầm đạo cụ: ${cMeo?.prop}`);
+  assert.ok(!cSep || (cSep.prop !== 'am_tra' && cSep.prop !== 'xung_xoi'), `Sếp Hoàng bị gán nhầm đạo cụ: ${cSep?.prop}`);
 });
 
 console.log(`PASS (${passed.length}/${passed.length}):\n- ${passed.join('\n- ')}`);
