@@ -35,7 +35,7 @@ function makeCtx() {
     const code = fs.readFileSync(path.join(ROOT, f), 'utf8');
     vm.runInContext(code, ctx, { filename: f });
   }
-  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, BIA_CFG, BIA_BO_CUC, BIA_TYPO_STYLES, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, vePhuDeKaraoke, phanTichBia, rutGonTieuDe, chamDiemUngVien, taoBiaDaoDien, biaKB, getBiaInfo:()=>window.BIA_INFO, stubRender:()=>{layCanh=()=>({b:"nhaSang",P:{}});veCanh=()=>{};}})', ctx);
+  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, BIA_CFG, BIA_BO_CUC, BIA_TYPO_STYLES, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, dien_, tuThe, scaleCua, vePhuDeKaraoke, phanTichBia, rutGonTieuDe, chamDiemUngVien, taoBiaDaoDien, biaKB, getBiaInfo:()=>window.BIA_INFO, stubRender:()=>{layCanh=()=>({b:"nhaSang",P:{}});veCanh=()=>{};}})', ctx);
 }
 
 const ctx = makeCtx();
@@ -303,6 +303,48 @@ check('Thumbnail Director: analysis, 8 layouts, 6 typo styles, seed & isolation'
   const cOut = ctx.biaKB({ kb: kb1, thumbnailSeed: 'single-1' });
   assert.ok(cOut && typeof cOut.toDataURL === 'function');
   assert.equal(ctx.getBiaInfo().selected.actors[0], 'meo_cam');
+});
+
+// 15. Dynamic scaling, ceiling awareness, object handover, Méo Cam hat & camera adaptation
+check('Dynamic scaling, object handover, full-body gestures & camera adaptation', () => {
+  // Méo Cam hat identity
+  assert.equal(ctx.VAI.meo_cam.mu.id, 'mu_meo');
+  assert.equal(ctx.VAI.meo_cam.toc, 7);
+  // Full-body gestures mới
+  for (const c of ['ngồi xổm', 'vấp ngã', 'đá', 'lùi lại', 'đẩy', 'kéo', 'ném', 'bắt', 'gãi đầu', 'ngước nhìn', 'cúi nhìn', 'tựa']) {
+    assert.ok(ctx.CUCHI[c], `Thiếu cử chỉ toàn thân: ${c}`);
+  }
+  const s = `TÊN: Méo Cam hóa khổng lồ trong văn phòng
+VAI: Méo Cam = meo_cam; Hùng IT = hung_it
+CẢNH: khu làm việc, sáng | Méo Cam (cầm ly cà phê), Hùng IT
+TRAO: Méo Cam -> Hùng IT | ly cà phê
+Hùng IT (vui): Cảm ơn Méo Cam nhé!
+PHÓNG TO: Méo Cam | khổng lồ
+Méo Cam (cười): Ối giời ơi mình cao chạm trần văn phòng rồi!
+THU NHỎ: Hùng IT | tí hon
+Hùng IT (sốc): Sao tôi lại bé xíu thế này?!`;
+  const kb = ctx.docKB(s);
+  const tl = ctx.dungKB(kb, kb.loi.map(() => 2.0));
+  const c0 = tl.canh[0], P = Object.values(c0.P);
+  const pMeo = c0.P['Méo Cam'], pHung = c0.P['Hùng IT'];
+  // Handover: Méo Cam bỏ ly cà phê, Hùng IT nhận ly cà phê
+  assert.ok(pMeo.vat.some(v => v[1] === null), 'Người đưa phải thả vật sau khi trao');
+  assert.ok(pHung.vat.some(v => v[1] === 'ly_cafe'), 'Người nhận phải cầm được vật sau khi trao');
+  // Dynamic scaling + safe bounds + ceiling hunch + look-up/down
+  const tLate = tl.T - 0.3;
+  assert.ok(ctx.scaleCua(pMeo, tLate) > 1.7, 'Méo Cam phải phóng to lên >1.7x');
+  assert.ok(ctx.scaleCua(pHung, tLate) < 0.6, 'Hùng IT phải thu nhỏ xuống <0.6x');
+  const qMeo = ctx.dien_(pMeo, tLate, P, 0), poseMeo = ctx.tuThe(qMeo, tLate);
+  const qHung = ctx.dien_(pHung, tLate, P, 0), poseHung = ctx.tuThe(qHung, tLate);
+  assert.ok(poseMeo.than[0] > 0.1, 'Người khổng lồ chạm trần phải tự khom nhẹ');
+  assert.ok(poseHung.dau[0] < -0.1, 'Người nhỏ phải tự ngước đầu nhìn người khổng lồ');
+  // Camera adaptation khi nhân vật khổng lồ
+  const camNormal = ctx.mayQuay(tl.shots[0], c0, ctx.KHO[c0.id], P, tl.shots[0].t0 + 0.1);
+  const camGiant = ctx.mayQuay(tl.shots[tl.shots.length - 1], c0, ctx.KHO[c0.id], [pMeo], tLate);
+  assert.ok(camGiant.y > camNormal.y, 'Camera phải tự nâng tầm mắt khi quay nhân vật khổng lồ');
+  // Thumbnail Director phản ánh scale lớn trong truyện
+  const infoBia = ctx.phanTichBia(kb);
+  assert.ok(infoBia.events.includes('giant') && infoBia.events.includes('tiny'));
 });
 
 console.log(`PASS (${passed.length}/${passed.length}):\n- ${passed.join('\n- ')}`);

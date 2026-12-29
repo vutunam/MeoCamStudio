@@ -75,7 +75,7 @@ function rutGonTieuDe(tenGoc,hookText,twistText){
 
 // Phân tích kịch bản đã parse (kb) — tái sử dụng hoàn toàn docKB(), không viết parser thứ 2
 function phanTichBia(kb){
- const vaiCount={},vaiCam={},vaiCu={},props=[],envs=[],events=[];
+ const vaiCount={},vaiCam={},vaiCu={},vaiSc={},props=[],envs=[],events=[];
  let hookText='',twistText='',luatText='',conflictCount=0;
  const allText=[];
  for(const c of kb.canh||[]){
@@ -87,6 +87,7 @@ function phanTichBia(kb){
    if(x.k==='twist'){twistText=twistText||x.s;events.push('twist');conflictCount+=2;}
    if(x.k==='luat'){luatText=luatText||x.s;events.push('rule');}
    if(x.k==='giay'||x.k==='the')events.push('document');
+   if(x.k==='kich_thuoc'){vaiSc[x.ten]=x.sc;events.push(x.sc>1.2?'giant':'tiny');}
    if(x.k==='fx'&&(x.loai==='va_cham'||x.loai==='no_tung'))events.push('chaos');
    if(x.do&&typeof VAT==='object'&&VAT[x.do])props.push(x.do);
    const actor=x.ai||x.ten;
@@ -107,7 +108,7 @@ function phanTichBia(kb){
  const sortedVai=Object.entries(vaiCount).sort((a,b)=>b[1]-a[1]).map(([ten])=>{
   const id=(kb.vai&&kb.vai[ten])||'ban_nam';
   const v=typeof VAI==='object'&&VAI[id]?VAI[id]:VAI.nam;
-  return{ten,id:v.id||id,e:vaiCam[ten]||'ngac',cu:vaiCu[ten]||null,doVat:v.doVat||[]};
+  return{ten,id:v.id||id,e:vaiCam[ten]||'ngac',cu:vaiCu[ten]||null,scMul:vaiSc[ten]||1,doVat:v.doVat||[]};
  });
  // Nếu kịch bản không có nhân vật nào rõ, lấy mặc định từ vai hoặc meo_cam
  if(!sortedVai.length){

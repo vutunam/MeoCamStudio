@@ -64,9 +64,9 @@ function veStickerBia(g,text,x,y,rot,bg,fg){
 function veHieuUngBia(g,cand,rng,layer){
  const pal=cand.palette;
  if(layer==='back'){
-  // Vignette & ánh sáng nền nổi chủ thể
-  const G=g.createRadialGradient(W/2,H*.42,100,W/2,H*.42,920);
-  G.addColorStop(0,'rgba(255,255,255,0)');G.addColorStop(.68,'rgba(12,6,28,.16)');G.addColorStop(1,'rgba(8,4,20,.65)');
+  // Vignette cực nhẹ để giữ nguyên độ sáng nền, màu sắc và chi tiết quần áo nhân vật
+  const G=g.createRadialGradient(W/2,H*.44,240,W/2,H*.44,1040);
+  G.addColorStop(0,'rgba(255,255,255,0)');G.addColorStop(.78,'rgba(12,6,28,.06)');G.addColorStop(1,'rgba(8,4,20,.24)');
   g.fillStyle=G;g.fillRect(0,0,W,H);
   if(cand.fx.includes('speed_lines')){
    g.save();g.globalAlpha=.34;g.strokeStyle=pal.c2;
@@ -159,26 +159,27 @@ function veChuStyle(g,txt,x,y,size,style,pal,isMain){
  g.restore();
 }
 
-// Vẽ tiêu đề hoàn chỉnh và trả về bounding box để scoring đánh giá safe area & chống tràn
+// Vẽ tiêu đề hoàn chỉnh dùng tương phản cục bộ sau chữ (KHÔNG phủ đen nửa dưới làm tối nhân vật/nền)
 function veTieuDeBia(g,cand){
  const pal=cand.palette,style=cand.typoStyle,title=cand.title,maxW=W-120;
- // Gradient nền dịu ở vùng chữ để tăng độ tương phản đọc trên mobile
  const topBottom=cand.layout.titlePos==='top_bottom'&&title.dong1;
- const G=g.createLinearGradient(0,1180,0,1920);G.addColorStop(0,'rgba(8,4,22,0)');G.addColorStop(.42,'rgba(8,4,22,.62)');G.addColorStop(1,'rgba(8,4,22,.92)');
- g.fillStyle=G;g.fillRect(0,1180,W,740);
- if(topBottom){
-  const Gt=g.createLinearGradient(0,0,0,420);Gt.addColorStop(0,'rgba(8,4,22,.82)');Gt.addColorStop(1,'rgba(8,4,22,0)');
-  g.fillStyle=Gt;g.fillRect(0,0,W,420);
- }
  const f1=title.dong1?biaFitText(g,title.dong1,92,54,maxW,1,900):null;
  const f2=biaFitText(g,title.dong2,126,64,maxW,2,900);
+ const localGlow=(cx,cy,rw,rh)=>{
+  g.save();g.translate(cx,cy);g.scale(1,rh/Math.max(1,rw));
+  const R=g.createRadialGradient(0,0,rw*.15,0,0,rw);
+  R.addColorStop(0,'rgba(10,6,24,.46)');R.addColorStop(.65,'rgba(10,6,24,.22)');R.addColorStop(1,'rgba(10,6,24,0)');
+  g.fillStyle=R;g.beginPath();g.arc(0,0,rw,0,7);g.fill();g.restore();
+ };
  const boxes=[];
  if(f1){
   const y1=topBottom?235:1475-f2.height*.55;
+  localGlow(W/2,y1,Math.min(W*.48,f1.width*.62+90),f1.size*.95);
   veChuStyle(g,f1.lines[0],W/2,y1,f1.size,style,pal,false);
   boxes.push({x0:W/2-f1.width/2,x1:W/2+f1.width/2,y0:y1-f1.size*.6,y1:y1+f1.size*.6,size:f1.size});
  }
  const y2Base=topBottom?1620:(f1?1625:1590);
+ localGlow(W/2,y2Base,Math.min(W*.50,f2.width*.62+100),f2.height*.78+40);
  f2.lines.forEach((ln,i)=>{
   const yy=y2Base+(i-(f2.lines.length-1)/2)*f2.size*1.12;
   veChuStyle(g,ln,W/2,yy,f2.size,style,pal,true);
@@ -196,9 +197,8 @@ function veCanhBia(cand,rng){
  // Dựng danh sách nhân vật độc lập hoàn toàn với video timeline
  const nguoi=cand.actors.map((a,i)=>{
   const ev=[{t:0,cu:a.cu?[a.cu]:[],cat:1}];
-  const p={x:a.x,z:a.z,yaw:a.yaw,vai:a.vai,s:(i*7+11)%19,ev,noi:()=>({mo:a.mo||0,gat:0})};
+  const p={x:a.x,z:a.z,yaw:a.yaw,vai:a.vai,s:(i*7+11)%19,ev,scMul:a.sc||1,noi:()=>({mo:a.mo||0,gat:0})};
   const d=dien(t_=>tuThe(p,t_),.65);
-  d.sc=((VAI[a.vai]||{}).sc||1)*(a.sc||1);
   return{d,vai:a.vai,do:a.prop&&VAT[a.prop]?a.prop:null,balo:0,mat:()=>matVai(a.vai,a.e||'ngac',{t:.65,m:a.mo||undefined,nx:a.nx||0})};
  });
  // Vẽ môi trường + nhân vật (có hỗ trợ split contrast và tilt nhẹ)
