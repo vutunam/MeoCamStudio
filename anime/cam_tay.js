@@ -83,10 +83,10 @@ function veCam(S,g,cam,n,B,o){const D=VAT[n.do];if(!D||D.cam==='dat')return;cons
 // hình nhỏ để xem trước một đồ
 function anhVat(id,co_=256){if(!KN)KN={N:new Nguoi3D(W,H),ao:{}};const V=KN.V||(KN.V=new VeVat(KN.N)),v=V.luoi(id);let a=[1e9,1e9],b=[-1e9,-1e9];for(let i=0;i<v.length;i+=12)for(let j=0;j<2;j++){a[j]=Math.min(a[j],v[i+j]);b[j]=Math.max(b[j],v[i+j]);}const s=Math.max(b[0]-a[0],b[1]-a[1],.1)*1.35,cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2,t=-.45,c=Math.cos(t),S_=Math.sin(t),R=p=>[p[0]*c+p[2]*S_,p[1],-p[0]*S_+p[2]*c],f=3000,z=f*s/900,cam={x:cx,y:cy+z*.12,z:-z,f,hor:H/2-z*.12*(f/z)};const q=V.ve(cam,v,R,R,{vien:5,B:{MS:[1,1,.97],MB:[.86,.86,1]}}),o=cvs(co_,co_);if(q)o.getContext('2d').drawImage(q,(W-1080)/2+90,H/2-450,900,900,0,0,co_,co_);return o;}
 
-// QUẢN LÝ QUYỀN SỞ HỮU ĐẠO CỤ, BÀN GIAO ĐỒNG BỘ & VẬT LÝ NHẸ (Workstream C)
+// QUẢN LÝ QUYỀN SỞ HỮU ĐẠO CỤ, BÀN GIAO ĐỒNG BỘ & VẬT LÝ NHẸ (Workstream C + P1.2)
 function taoQuanLyVat(){
  const state={},issues=[];
- const ensure=id=>{if(!state[id])state[id]={id,owner:null,location:'world',hand:null,surface:null,lockedBy:null,history:[]};return state[id];};
+ const ensure=id=>{if(!state[id])state[id]={id,owner:null,location:'world',transferState:'placed_in_world',hand:null,surface:null,worldPos:[0,0,0],lockedBy:null,pendingTransfer:null,history:[]};return state[id];};
  return{
   state,issues,
   lay(id){return state[id]||null;},
@@ -97,38 +97,61 @@ function taoQuanLyVat(){
     issues.push({severity:'ERROR',code:'DOUBLE_OWNERSHIP',entity:id,time:t,message:`Đạo cụ "${id}" đang thuộc "${st.owner}", không thể gán cho "${actor}" mà chưa thả.`});
     return{ok:false,code:'DOUBLE_OWNERSHIP',owner:st.owner};
    }
-   st.owner=actor;st.location='hand';st.hand=hand;st.surface=null;
-   st.history.push({t,action:'grasp',actor,hand});
+   st.owner=actor;st.location='hand';st.transferState='held_by_giver';st.hand=hand;st.surface=null;st.pendingTransfer=null;
+   st.history.push({t,action:'grasp',actor,hand,transferState:st.transferState});
    return{ok:true,state:st};
   },
-  thaSoHuu(id,actor,t,surface='desk'){
+  thaSoHuu(id,actor,t,surface='desk',worldPos=null){
    if(!id)return{ok:true};
    const st=ensure(id);
    if(st.owner&&actor&&st.owner!==actor){
-    issues.push({severity:'WARNING',code:'RELEASE_NON_OWNER',entity:id,time:t,message:`"${actor}" thả đạo cụ "${id}" nhưng chủ sở hữu hiện tại là "${st.owner}".`});
+    issues.push({severity:'ERROR',code:'RELEASE_NON_OWNER',entity:id,time:t,message:`"${actor}" không thể thả đạo cụ "${id}" vì chủ sở hữu hiện tại là "${st.owner}".`});
+    return{ok:false,code:'RELEASE_NON_OWNER',owner:st.owner};
    }
-   st.owner=null;st.location=surface?'surface':'world';st.hand=null;st.surface=surface||null;st.lockedBy=null;
-   st.history.push({t,action:'release',actor,surface});
+   st.owner=null;st.location=surface?'surface':'world';st.transferState='placed_in_world';st.hand=null;st.surface=surface||null;st.worldPos=worldPos||st.worldPos||[0,0,0];st.lockedBy=null;st.pendingTransfer=null;
+   st.history.push({t,action:'release',actor,surface,worldPos:st.worldPos,transferState:st.transferState});
    return{ok:true,state:st};
   },
   chuyenGiao(id,sender,receiver,tStart,tContact,tEnd,senderPos,receiverPos){
    if(!id)return{ok:false,code:'MISSING_PROP'};
+   if(!sender||!receiver||sender===receiver){
+    issues.push({severity:'ERROR',code:'INVALID_HANDOVER_ACTORS',entity:id,time:tStart,message:`Bàn giao "${id}" cần 2 nhân vật hợp lệ khác nhau.`});
+    return{ok:false,code:'INVALID_HANDOVER_ACTORS'};
+   }
    const st=ensure(id);
+   if(st.owner&&st.owner!==sender){
+    issues.push({severity:'ERROR',code:'TRANSFER_NON_OWNER',entity:id,time:tStart,message:`Từ chối bàn giao "${id}": "${sender}" không phải chủ sở hữu (đang thuộc "${st.owner}").`});
+    return{ok:false,code:'TRANSFER_NON_OWNER',owner:st.owner,state:st};
+   }
    if(senderPos&&receiverPos){
     const dist=Math.hypot((senderPos.x||0)-(receiverPos.x||0),(senderPos.z||0)-(receiverPos.z||0));
     if(dist>2.4){
      issues.push({severity:'WARNING',code:'HANDOVER_FAR',entity:id,time:tStart,message:`Khoảng cách trao "${id}" giữa "${sender}" và "${receiver}" là ${dist.toFixed(2)}m (cần bước lại gần trước khi tiếp xúc).`});
     }
    }
-   if(st.owner&&st.owner!==sender){
-    issues.push({severity:'WARNING',code:'TRANSFER_NON_OWNER',entity:id,time:tStart,message:`"${sender}" trao "${id}" nhưng người đang cầm trước đó là "${st.owner}".`});
-   }
-   st.lockedBy=`${sender}->${receiver}`;
-   st.history.push({t:tStart,action:'transfer_start',sender,receiver});
-   st.owner=receiver;st.location='hand';st.hand='right';st.lockedBy=null;
-   st.history.push({t:tContact,action:'transfer_contact',sender,receiver});
-   st.history.push({t:tEnd,action:'transfer_end',sender,receiver});
-   return{ok:true,tContact,state:st};
+   st.owner=sender;st.location='hand';st.transferState='handover_in_progress';st.lockedBy=`${sender}->${receiver}`;
+   st.pendingTransfer={sender,receiver,tStart,tContact,tEnd};
+   st.history.push({t:tStart,action:'transfer_start',sender,receiver,transferState:st.transferState});
+   return{ok:true,committed:false,tContact,state:st};
+  },
+  hoanTatChuyenGiao(id,t){
+   const st=state[id];
+   if(!st||!st.pendingTransfer)return{ok:false,code:'NO_PENDING_TRANSFER'};
+   const p=st.pendingTransfer;
+   if(t<p.tContact-1e-6)return{ok:true,committed:false,state:st};
+   st.owner=p.receiver;st.location='hand';st.transferState='held_by_receiver';st.hand='right';st.lockedBy=null;st.pendingTransfer=null;
+   st.history.push({t:p.tContact,action:'transfer_contact',sender:p.sender,receiver:p.receiver,transferState:st.transferState});
+   st.history.push({t:Math.max(t,p.tEnd),action:'transfer_end',sender:p.sender,receiver:p.receiver,transferState:st.transferState});
+   return{ok:true,committed:true,state:st};
+  },
+  huyChuyenGiao(id,t,reason='interrupted'){
+   const st=state[id];
+   if(!st||!st.pendingTransfer)return{ok:false,code:'NO_PENDING_TRANSFER'};
+   const p=st.pendingTransfer;
+   st.owner=p.sender;st.location='hand';st.transferState='held_by_giver';st.lockedBy=null;st.pendingTransfer=null;
+   issues.push({severity:'WARNING',code:'HANDOVER_INTERRUPTED',entity:id,time:t,message:`Bàn giao "${id}" bị gián đoạn (${reason}), hoàn trả quyền sở hữu cho "${p.sender}".`});
+   st.history.push({t,action:'transfer_interrupted',sender:p.sender,receiver:p.receiver,reason,transferState:st.transferState});
+   return{ok:true,recoveredOwner:p.sender,state:st};
   },
   kiemTraToanVen(){
    const owners={};

@@ -113,7 +113,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: ${{ fromJSON(inputs.max_parallel || '4') }}
       matrix:
         k: ${{ fromJSON(needs.giong.outputs.viec) }}
     steps:
@@ -224,24 +224,9 @@ jobs:
             cat out/info.json >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Dua phim len Release (chi khi QC dat)
-        if: always()
+        if: ${{ needs.giong.result == 'success' && needs.hinh.result == 'success' && steps.ghep_step.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
           JOB_ID: ${{ inputs.job_id }}
         run: |
-          mkdir -p out
-          [ -f out/info.json ] || echo '{"ok": false, "loai": "anime", "error": "Máy dựng bị dừng giữa chừng."}' > out/info.json
-          TAG="am-$JOB_ID"
-          ASSETS="out/info.json"
-          for f in out/qc_report.json out/job_manifest.json out/script_validation.json out/render_metrics.json; do
-            [ -f "$f" ] && ASSETS="$ASSETS $f"
-          done
-          if grep -q '"ok": true' out/info.json; then
-            ASSETS="$ASSETS $(ls out/*.mp4 out/bia_*.jpg out/thumbnail.jpg 2>/dev/null)"
-          fi
-          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$TAG" $ASSETS --title "$TAG (${GITHUB_SHA::7})" --notes-file out/info.json --prerelease
-          if ! grep -q '"ok": true' out/info.json; then
-            echo "QC gate failed — failing workflow run."
-            exit 1
-          fi
+          ~/venv/bin/python -u anime/lam_phim.py --phat-hanh out "$JOB_ID" "${GITHUB_SHA::7}"

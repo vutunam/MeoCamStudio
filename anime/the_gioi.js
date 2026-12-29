@@ -205,11 +205,11 @@ function chuyenTrangThaiDoiTuong(envState,objName,nextState,t=0){
  return{ok:true,prev,next:nextState,sfx:(spec.sfx&&spec.sfx[nextState])||null};
 }
 
-// Tìm đường đi deterministic tránh vật cản AABB và nhân vật khác (Workstream D3)
+// Tìm đường đi deterministic tránh vật cản AABB và nhân vật khác (Workstream D3 + P0.3)
 function timDuongDi(from,to,obstacles=[],otherActors=[],margin=.34){
  const p0={x:from.x||0,z:from.z||3},p1={x:to.x||0,z:to.z||3};
  const dist0=Math.hypot(p1.x-p0.x,p1.z-p0.z);
- if(dist0<.08)return{waypoints:[p0,p1],distance:dist0,detoured:false};
+ if(dist0<.08)return{waypoints:[p0,p1],distance:dist0,detoured:false,reachable:true};
  const blocked=(x,z)=>{
   for(const[a,b]of obstacles||[]){
    if(b[1]<=.12||a[1]>=1.6)continue;
@@ -220,6 +220,9 @@ function timDuongDi(from,to,obstacles=[],otherActors=[],margin=.34){
   }
   return false;
  };
+ if(blocked(p0.x,p0.z)||blocked(p1.x,p1.z)){
+  return{waypoints:[p0],distance:0,detoured:false,reachable:false,reason:'start_or_goal_inside_obstacle'};
+ }
  const segClear=(a,b)=>{
   const steps=Math.max(4,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.18));
   for(let i=1;i<steps;i++){
@@ -228,11 +231,11 @@ function timDuongDi(from,to,obstacles=[],otherActors=[],margin=.34){
   }
   return true;
  };
- if(segClear(p0,p1))return{waypoints:[p0,p1],distance:dist0,detoured:false};
+ if(segClear(p0,p1))return{waypoints:[p0,p1],distance:dist0,detoured:false,reachable:true};
  const midX=(p0.x+p1.x)/2,midZ=(p0.z+p1.z)/2;
  const candidates=[];
- for(const dz of[-.55,.55,-.95,.95,-1.35,1.35]){
-  for(const dx of[0,-.45,.45]){
+ for(const dz of[-.55,.55,-.95,.95,-1.35,1.35,-1.75,1.75]){
+  for(const dx of[0,-.45,.45,-.9,.9]){
    const wp={x:midX+dx,z:midZ+dz};
    if(!blocked(wp.x,wp.z)&&segClear(p0,wp)&&segClear(wp,p1)){
     const d=Math.hypot(wp.x-p0.x,wp.z-p0.z)+Math.hypot(p1.x-wp.x,p1.z-wp.z);
@@ -242,7 +245,20 @@ function timDuongDi(from,to,obstacles=[],otherActors=[],margin=.34){
  }
  if(candidates.length){
   candidates.sort((a,b)=>a.d-b.d);
-  return{waypoints:[p0,candidates[0].wp,p1],distance:candidates[0].d,detoured:true};
+  return{waypoints:[p0,candidates[0].wp,p1],distance:candidates[0].d,detoured:true,reachable:true};
  }
- return{waypoints:[p0,{x:midX,z:midZ-.65},p1],distance:dist0*1.25,detoured:true};
+ // Thử đường vòng 4 điểm song song trục X/Z để tránh bàn/tủ rộng
+ const boxCands=[];
+ for(const dz of[-.85,.85,-1.25,1.25,-1.65,1.65]){
+  const w1={x:p0.x,z:p0.z+dz},w2={x:p1.x,z:p1.z+dz};
+  if(!blocked(w1.x,w1.z)&&!blocked(w2.x,w2.z)&&segClear(p0,w1)&&segClear(w1,w2)&&segClear(w2,p1)){
+   const d=Math.hypot(w1.x-p0.x,w1.z-p0.z)+Math.hypot(w2.x-w1.x,w2.z-w1.z)+Math.hypot(p1.x-w2.x,p1.z-w2.z);
+   boxCands.push({pts:[p0,w1,w2,p1],d});
+  }
+ }
+ if(boxCands.length){
+  boxCands.sort((a,b)=>a.d-b.d);
+  return{waypoints:boxCands[0].pts,distance:boxCands[0].d,detoured:true,reachable:true};
+ }
+ return{waypoints:[p0],distance:0,detoured:false,reachable:false,reason:'no_clear_path_around_obstacles'};
 }

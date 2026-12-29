@@ -194,8 +194,9 @@ def giong(job, tam):
             G = [nhanh(x, 1.08, D.SR) for x in G]
         dai = [round(len(x) / D.SR, 3) for x in G]
 
-        # Căn chỉnh mốc thời gian từng từ theo âm thanh thực (hoặc fallback có ghi nhận)
-        word_timings = [D.can_chinh_tu(x, l['hien'] if 'hien' in l else l['loi'], D.SR, None) for x, l in zip(G, kb['loi'])]
+        # Căn chỉnh mốc thời gian từng từ theo âm thanh thực qua provider boundary (hoặc fallback tường minh)
+        align_provider = job.get('alignment_provider') or os.environ.get('ALIGNMENT_PROVIDER', 'auto')
+        word_timings = D.can_chinh_danh_sach(G, kb['loi'], D.SR, provider_name=align_provider)
 
         tl = pg.evaluate("""([d,wt])=>{
           const t=dungKB(kb,d,wt);
@@ -208,11 +209,13 @@ def giong(job, tam):
         }""", [dai, word_timings])
 
         w, env = D.tron_tieng(tl, G, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam)
-        audio_qc = D.kiem_tra_am_thanh(w, tl['T'])
+        missing_speech = [{'line_index': idx, 'speaker': kb['loi'][idx].get('ai', 'unknown'), 'text': k['cau']} for idx, k in enumerate(kt) if k.get('mat_tieng')]
+        audio_qc = D.kiem_tra_am_thanh(w, tl['T'], stage='pre_loudnorm_mix', missing_speech=missing_speech)
         lufs = cfg.get('audio_lufs', -15.0)
         tp = cfg.get('audio_true_peak', -1.5)
         abr = cfg.get('audio_bitrate', '192k')
         subprocess.run([FF, '-v', 'error', '-y', '-i', w, '-af', f'loudnorm=I={lufs}:TP={tp}', '-ar', str(cfg.get('audio_sample_rate', 44100)), '-c:a', cfg.get('audio_codec', 'aac'), '-b:a', abr, f'{tam}/tieng.m4a'], check=True)
+        audio_qc['final_audio_artifact'] = 'tieng.m4a'
 
         N = max(1, int(round(tl['T'] * FPS)))
         max_chunks = max(1, min(20, int(-(-N // max(1, int(round(KHUC * FPS)))))))
@@ -385,11 +388,15 @@ def ghep(tam, out):
         if not os.path.exists(fp):
             chunk_issues.append({'severity': 'BLOCKER', 'code': 'MISSING_CHUNK', 'message': f'Thiếu khúc hình {k:03d}.'})
             continue
-        if os.path.exists(mp):
+        if not os.path.exists(mp):
+            chunk_issues.append({'severity': 'ERROR', 'code': 'MISSING_CHUNK_META', 'message': f'Thiếu metadata kiểm tra toàn vẹn cho khúc {k:03d}.'})
+        else:
             m = json.load(open(mp, encoding='utf-8'))
             chunk_metas.append(m)
             actual_sha = sha256_file(fp)
-            if m.get('sha256') and m['sha256'] != actual_sha:
+            if not m.get('sha256'):
+                chunk_issues.append({'severity': 'ERROR', 'code': 'MISSING_CHUNK_CHECKSUM', 'message': f'Thiếu SHA-256 trong metadata của khúc {k:03d}.'})
+            elif m['sha256'] != actual_sha:
                 chunk_issues.append({'severity': 'BLOCKER', 'code': 'CHUNK_CHECKSUM_MISMATCH', 'message': f'Sai checksum SHA-256 ở khúc {k:03d}.'})
     if any(i['severity'] == 'BLOCKER' for i in chunk_issues):
         raise RuntimeError('; '.join(i['message'] for i in chunk_issues))
@@ -410,14 +417,20 @@ def ghep(tam, out):
 
     probe_qc = kiem_tra_mp4(mp4_out, cfg, d['T'])
     audio_qc = d.get('audio_qc') or {'ok': True, 'issues': []}
-    all_issues = list(chunk_issues) + list(probe_qc.get('issues', [])) + list(audio_qc.get('issues', [])) + list(d.get('interaction_issues', []))
+    manifest = json.load(open(f'{out}/job_manifest.json', encoding='utf-8')) if os.path.exists(f'{out}/job_manifest.json') else {}
+    manifest_issues = []
+    if not manifest:
+        manifest_issues.append({'severity': 'ERROR', 'code': 'MISSING_MANIFEST', 'message': 'Thiếu job_manifest.json để truy xuất nguồn gốc.'})
+    else:
+        for req_k in ('source_hash', 'config_hash', 'render_config', 'total_frames'):
+            if not manifest.get(req_k):
+                manifest_issues.append({'severity': 'ERROR', 'code': 'MISSING_MANIFEST_FIELD', 'message': f'Thiếu trường bắt buộc "{req_k}" trong job_manifest.json.'})
+    all_issues = list(chunk_issues) + list(probe_qc.get('issues', [])) + list(audio_qc.get('issues', [])) + list(d.get('interaction_issues', [])) + manifest_issues
     blockers = [i for i in all_issues if i.get('severity') == 'BLOCKER']
     errors = [i for i in all_issues if i.get('severity') == 'ERROR']
     warnings = [i for i in all_issues if i.get('severity') == 'WARNING']
     infos = [i for i in all_issues if i.get('severity') == 'INFO']
     qc_ok = len(blockers) == 0 and len(errors) == 0
-
-    manifest = json.load(open(f'{out}/job_manifest.json', encoding='utf-8')) if os.path.exists(f'{out}/job_manifest.json') else {}
     total_render_s = round(sum(m.get('render_seconds', 0) for m in chunk_metas), 2)
     wall_s = round(time.time() - d['t0'], 2)
 
@@ -499,6 +512,52 @@ def loi_(e):
     return {'ok': False, 'loai': 'anime', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy gửi dòng này cho Claude: ') + str(e)[:400]}
 
 
+def kiem_tra_phat_hanh(out_dir, job_id, sha_short='', gh_bin='gh', dry_run=False):
+    """Fail-safe Release Gate (P0.5): chỉ cho phép xóa/tạo Release khi qc_report.json, info.json và file MP4 hợp lệ 100%."""
+    qc_path = os.path.join(out_dir, 'qc_report.json')
+    info_path = os.path.join(out_dir, 'info.json')
+    if not os.path.exists(qc_path):
+        raise RuntimeError('RELEASE_BLOCKED: Thiếu qc_report.json.')
+    if not os.path.exists(info_path):
+        raise RuntimeError('RELEASE_BLOCKED: Thiếu info.json.')
+    try:
+        qc = json.load(open(qc_path, encoding='utf-8'))
+        info = json.load(open(info_path, encoding='utf-8'))
+    except Exception as e:
+        raise RuntimeError(f'RELEASE_BLOCKED: File QC/info JSON bị lỗi định dạng: {e}')
+    if not isinstance(qc, dict) or qc.get('ok') is not True:
+        raise RuntimeError('RELEASE_BLOCKED: qc_report.json có ok != true.')
+    if qc.get('blockers') or qc.get('errors'):
+        raise RuntimeError(f"RELEASE_BLOCKED: qc_report.json vẫn còn {len(qc.get('blockers', []))} blockers, {len(qc.get('errors', []))} errors.")
+    if not isinstance(info, dict) or info.get('ok') is not True:
+        raise RuntimeError('RELEASE_BLOCKED: info.json có ok != true.')
+    mp4_name = qc.get('output_path') or info.get('file')
+    if not mp4_name:
+        raise RuntimeError('RELEASE_BLOCKED: Không có tên file MP4 trong qc_report.json/info.json.')
+    mp4_path = os.path.join(out_dir, mp4_name)
+    if not os.path.exists(mp4_path) or os.path.getsize(mp4_path) <= 0:
+        raise RuntimeError(f'RELEASE_BLOCKED: Thiếu hoặc rỗng file MP4 mục tiêu ({mp4_path}).')
+
+    tag = f'am-{job_id}'
+    title = f'{tag} ({sha_short})' if sha_short else tag
+    assets = [info_path, qc_path]
+    for extra in ('job_manifest.json', 'script_validation.json', 'render_metrics.json', 'thumbnail.jpg'):
+        ep = os.path.join(out_dir, extra)
+        if os.path.exists(ep):
+            assets.append(ep)
+    for bia in sorted(glob.glob(os.path.join(out_dir, 'bia_*.jpg'))):
+        if bia not in assets:
+            assets.append(bia)
+    assets.append(mp4_path)
+
+    if dry_run:
+        return {'ok': True, 'tag': tag, 'title': title, 'assets': assets}
+
+    subprocess.run([gh_bin, 'release', 'delete', tag, '--yes', '--cleanup-tag'], check=False)
+    subprocess.run([gh_bin, 'release', 'create', tag, *assets, '--title', title, '--notes-file', info_path, '--prerelease'], check=True)
+    return {'ok': True, 'tag': tag, 'title': title, 'assets': assets}
+
+
 if __name__ == '__main__':
     A = sys.argv[1:]
     if A[0] == '--xem':
@@ -512,11 +571,17 @@ if __name__ == '__main__':
             giong(doc_job(A[1]), A[2]); sys.exit()
         if A[0] == '--ghep':
             ghi(A[2], ghep(A[1], A[2])); sys.exit()
+        if A[0] == '--phat-hanh':
+            res = kiem_tra_phat_hanh(A[1], A[2], A[3] if len(A) > 3 else '')
+            log(f"Phát hành thành công: {res['tag']} ({len(res['assets'])} assets)")
+            sys.exit()
         job = doc_job(A[0]) if A[0].endswith('.json') else {'script': open(A[0], encoding='utf-8-sig').read(), 'che': A[2] if len(A) > 2 else ''}
         out = A[1]; tam = f'{out}/_tam'
         for k in range(giong(job, tam)):
             phan(tam, k)
         ghi(out, ghep(tam, out))
     except Exception as e:
+        if A[0] == '--phat-hanh':
+            log(str(e)); sys.exit(1)
         ghi(A[2] if A[0].startswith('--') else A[1], loi_(e))
         sys.exit(1)

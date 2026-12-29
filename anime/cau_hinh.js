@@ -248,11 +248,30 @@ function kiemDinhKB(raw, kb, ir, tl) {
       const isCharDialogue = !wasUnknownChar && kb && kb.vai && Object.keys(kb.vai).some(v => v.toUpperCase() === cmd);
       if (!LENH_HOP_LE.test(cmd) && !isCharDialogue && cmd === cmd.toUpperCase() && /[A-ZÀ-Ỹ]/.test(cmd)) {
         const sug = goiYLenh(cmd);
-        add('WARNING', 'UNKNOWN_COMMAND', i + 1, `Lệnh không nhận diện được "${cmd}:"`, {
+        add('ERROR', 'UNKNOWN_COMMAND', i + 1, `Lệnh không nhận diện được "${cmd}:"`, {
           command: cmd,
+          expected_syntax: sug ? `${sug}: <nội dung>` : 'LỆNH: <nội dung>',
           suggestion: sug ? `Có phải bạn muốn viết "${sug}:"?` : 'Kiểm tra lại danh sách lệnh trong QUY_TAC_SCRIPT.md'
         });
       }
+    }
+    // Kiểm tra cú pháp bắt buộc bị thiếu tham số của các lệnh quan trọng
+    if (/^TRAO\s*:/i.test(rawLine) && !/^TRAO\s*:\s*[^-→]+(?:->|→)\s*[^|]+/i.test(rawLine)) {
+      add('ERROR', 'MALFORMED_COMMAND', i + 1, 'Lệnh TRAO: thiếu mũi tên "->" hoặc người nhận.', {
+        command: 'TRAO', expected_syntax: 'TRAO: Người gửi -> Người nhận | tên đạo cụ'
+      });
+    } else if (/^HÀNH\s*ĐỘNG\s*:/i.test(rawLine) && !/^HÀNH\s*ĐỘNG\s*:\s*[^|]+\|\s*.+/i.test(rawLine)) {
+      add('ERROR', 'MALFORMED_COMMAND', i + 1, 'Lệnh HÀNH ĐỘNG: thiếu dấu "|" hoặc danh sách động tác.', {
+        command: 'HÀNH ĐỘNG', expected_syntax: 'HÀNH ĐỘNG: Tên nhân vật | bước 1 -> bước 2'
+      });
+    } else if (/^TƯƠNG\s*TÁC\s*:/i.test(rawLine) && !/^TƯƠNG\s*TÁC\s*:\s*[^|]+\|\s*.+/i.test(rawLine)) {
+      add('ERROR', 'MALFORMED_COMMAND', i + 1, 'Lệnh TƯƠNG TÁC: thiếu dấu "|" hoặc đối tượng tương tác.', {
+        command: 'TƯƠNG TÁC', expected_syntax: 'TƯƠNG TÁC: Tên nhân vật | đối tượng | trạng thái'
+      });
+    } else if (/^CẢNH\s*(?:\d+)?\s*[:.]\s*$/i.test(rawLine)) {
+      add('ERROR', 'MALFORMED_COMMAND', i + 1, 'Lệnh CẢNH: bị trống tên địa điểm.', {
+        command: 'CẢNH', expected_syntax: 'CẢNH: tên địa điểm, buổi | Danh sách nhân vật'
+      });
     }
   }
 
@@ -317,4 +336,22 @@ function kiemDinhKB(raw, kb, ir, tl) {
     counts,
     issues
   };
+}
+
+// Adapter hợp đồng chuẩn hóa duy nhất từ IR/parser sang đạo diễn dungKB() (P1.3)
+function chuanHoaKichBanChoDaoDien(kb) {
+  const ir = (kb && kb.ir) ? kb.ir : bienDichIR(kb || {});
+  const scenes = (kb && kb.canh ? kb.canh : []).map((c, ci) => {
+    const irSc = (ir.scenes && ir.scenes[ci]) ? ir.scenes[ci] : {};
+    return {
+      ...c,
+      id: irSc.location_id || c.id,
+      b: irSc.time_of_day || c.b,
+      ds: irSc.cast && irSc.cast.length ? irSc.cast : c.ds,
+      world_id: irSc.world_id || kb.theGioi || 'meocam_company',
+      env_key: c.envKey || irSc.location_id || c.id,
+      ir_scene: irSc
+    };
+  });
+  return { ir, scenes, mode: ir.mode || kb.kieu || 'thoai', style: ir.style || kb.phongCach || 'tu_dong' };
 }

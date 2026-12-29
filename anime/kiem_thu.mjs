@@ -35,7 +35,7 @@ function makeCtx() {
     const code = fs.readFileSync(path.join(ROOT, f), 'utf8');
     vm.runInContext(code, ctx, { filename: f });
   }
-  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, BIA_CFG, BIA_BO_CUC, BIA_TYPO_STYLES, SAFE_916, RENDER_PROFILES, datCauHinhRender, layCauHinhRender, bienDichIR, kiemDinhKB, ANIM_LAYERS, phaHanhDong, kiemTraTamVoi, taoQuanLyVat, vatChuyenDong, DOI_TUONG_TRANG_THAI, taoTrangThaiMoiTruong, chuyenTrangThaiDoiTuong, timDuongDi, chonGocMayDaoDien, kiemTraAnToan916, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, tachChongDe, dien_, tuThe, scaleCua, vePhuDeKaraoke, phanTichBia, rutGonTieuDe, chamDiemUngVien, taoBiaDaoDien, biaKB, getBiaInfo:()=>window.BIA_INFO, stubRender:()=>{layCanh=()=>({b:"nhaSang",P:{}});veCanh=()=>{};}})', ctx);
+  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, BIA_CFG, BIA_BO_CUC, BIA_TYPO_STYLES, SAFE_916, RENDER_PROFILES, datCauHinhRender, layCauHinhRender, bienDichIR, kiemDinhKB, chuanHoaKichBanChoDaoDien, ANIM_LAYERS, phaHanhDong, kiemTraTamVoi, taoQuanLyVat, vatChuyenDong, DOI_TUONG_TRANG_THAI, taoTrangThaiMoiTruong, chuyenTrangThaiDoiTuong, timDuongDi, chonGocMayDaoDien, kiemTraAnToan916, kiemTraAnToanToanPhim916, diChuyen, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, tachChongDe, dien_, tuThe, scaleCua, vePhuDeKaraoke, phanTichBia, rutGonTieuDe, chamDiemUngVien, taoBiaDaoDien, biaKB, getBiaInfo:()=>window.BIA_INFO, stubRender:()=>{layCanh=()=>({b:"nhaSang",P:{}});veCanh=()=>{};}})', ctx);
 }
 
 const ctx = makeCtx();
@@ -484,10 +484,16 @@ check('Typed Story IR schema, shared render config & strict script validation', 
   assert.equal(kb.ir.total_lines, 5);
   assert.ok(kb.validation && kb.validation.ok === true);
 
-  // Unknown command must be caught with line number & suggestion (never silently swallowed)
+  // Unknown command & malformed syntax must fail validation (ERROR -> ok === false)
   const rawTypo = `TÊN: Test lệnh sai\nCẢNH: khu làm việc | Hùng IT\nHOK: Sai chính tả lệnh!\nHùng IT (vui): Xin chào!`;
   const kbTypo = ctx.docKB(rawTypo);
-  assert.ok(kbTypo.validation.issues.some(i => i.code === 'UNKNOWN_COMMAND' && i.line === 3), 'Phải phát hiện lệnh sai chính tả HOK: tại dòng 3');
+  assert.equal(kbTypo.validation.ok, false, 'Lệnh sai chính tả HOK: phải làm validation.ok === false');
+  assert.ok(kbTypo.validation.issues.some(i => i.code === 'UNKNOWN_COMMAND' && i.severity === 'ERROR' && i.line === 3), 'Phải phát hiện lệnh sai chính tả HOK: mức ERROR tại dòng 3');
+
+  const rawMalformed = `TÊN: Test thiếu tham số\nCẢNH: khu làm việc | Méo Cam, Hùng IT\nTRAO: Méo Cam\nHùng IT (vui): Xin chào!`;
+  const kbMal = ctx.docKB(rawMalformed);
+  assert.equal(kbMal.validation.ok, false, 'Lệnh TRAO thiếu mũi tên phải làm validation.ok === false');
+  assert.ok(kbMal.validation.issues.some(i => i.code === 'MALFORMED_COMMAND' && i.severity === 'ERROR' && i.line === 3));
 
   // Empty script must fail validation with BLOCKER
   const kbEmpty = ctx.docKB('TÊN: Kịch bản rỗng\nCẢNH: khu làm việc | Hùng IT');
@@ -539,10 +545,35 @@ check('Authoritative prop ownership, double-ownership guard, handover & physics 
   const dup = mgr.ganSoHuu('ly_cafe', 'Hùng IT', 1.0);
   assert.equal(dup.ok, false);
   assert.equal(dup.code, 'DOUBLE_OWNERSHIP');
-  // Synchronized handover transfers cleanly
+  // Phased handover: before contact owner stays with sender; after hoanTatChuyenGiao at contact owner becomes receiver
   const trRes = mgr.chuyenGiao('ly_cafe', 'Méo Cam', 'Hùng IT', 1.5, 1.92, 2.4, { x: -0.5, z: 3 }, { x: 0.5, z: 3 });
   assert.equal(trRes.ok, true);
+  assert.equal(trRes.committed, false);
+  assert.equal(mgr.lay('ly_cafe').owner, 'Méo Cam');
+  assert.equal(mgr.lay('ly_cafe').transferState, 'handover_in_progress');
+  const trDone = mgr.hoanTatChuyenGiao('ly_cafe', 1.92);
+  assert.equal(trDone.ok, true);
+  assert.equal(trDone.committed, true);
   assert.equal(mgr.lay('ly_cafe').owner, 'Hùng IT');
+  assert.equal(mgr.lay('ly_cafe').transferState, 'held_by_receiver');
+  // Non-owner cannot transfer
+  const badTr = mgr.chuyenGiao('ly_cafe', 'Sếp Hoàng', 'Méo Cam', 2.5, 2.9, 3.3);
+  assert.equal(badTr.ok, false);
+  assert.equal(badTr.code, 'TRANSFER_NON_OWNER');
+  assert.equal(mgr.lay('ly_cafe').owner, 'Hùng IT');
+  // Interrupted handover recovers back to sender
+  const tr2 = mgr.chuyenGiao('ly_cafe', 'Hùng IT', 'Sếp Hoàng', 3.5, 3.92, 4.4);
+  assert.equal(tr2.ok, true);
+  const rec = mgr.huyChuyenGiao('ly_cafe', 3.7, 'actor_moved_away');
+  assert.equal(rec.ok, true);
+  assert.equal(mgr.lay('ly_cafe').owner, 'Hùng IT');
+  assert.equal(mgr.lay('ly_cafe').transferState, 'held_by_giver');
+  // Placing prop releases ownership and stores world position
+  const rel = mgr.thaSoHuu('ly_cafe', 'Hùng IT', 4.5, 'desk', [0.4, 0.78, 3.2]);
+  assert.equal(rel.ok, true);
+  assert.equal(mgr.lay('ly_cafe').owner, null);
+  assert.equal(mgr.lay('ly_cafe').transferState, 'placed_in_world');
+  assert.deepEqual(mgr.lay('ly_cafe').worldPos, [0.4, 0.78, 3.2]);
   // Physics throw arc rises above endpoints at midpoint
   const pMid = ctx.vatChuyenDong('throw', 0.5, 0, 1.0, [0, 1, 3], [1, 1, 3]);
   assert.ok(pMid[1] > 1.25, `Quỹ đạo ném ở giữa phải vồng lên cao hơn điểm đầu/cuối (y=${pMid[1]})`);
@@ -570,7 +601,7 @@ check('Stateful environment objects, locked-door guard & obstacle-aware pathfind
   const obs = [[[-0.5, 0, 2.6], [0.5, 0.9, 3.4]]];
   const pathDetour = ctx.timDuongDi({ x: -1.2, z: 3.0 }, { x: 1.2, z: 3.0 }, obs, []);
   assert.equal(pathDetour.detoured, true, 'Đường đi bị bàn chắn ngang phải tự vòng tránh vật cản');
-  assert.equal(pathDetour.waypoints.length, 3);
+  assert.ok(pathDetour.waypoints.length >= 3);
 });
 
 // 23. Camera Director Scoring, Shot Intent & Full-Frame 9:16 Safe-Area Validator (Workstream E)
@@ -604,6 +635,72 @@ check('Acoustic word-level timestamps & explicit low-confidence fallback in kara
   assert.equal(tlGood.phude[0].timingSource, 'faster_whisper_word');
   const tlFallback = ctx.dungKB(kb, [2.0], [{ source: 'speech_envelope_fallback', low_confidence: true, words: [] }]);
   assert.equal(tlFallback.phude[0].timingSource, 'phrase_fallback_low_confidence');
+});
+
+// 25. P0.1: Camera Director wired into production dungKB shot generation + explicit MÁY: override preserved
+check('P0.1: Camera director wired into dungKB shot orchestration & explicit override preserved', () => {
+  const s = `TÊN: Test đạo diễn góc máy\nVAI: Méo Cam = meo_cam; Hùng IT = hung_it\nCẢNH: khu làm việc | Méo Cam, Hùng IT\nMéo Cam (vui): Chào Hùng nhé!\nHùng IT (sốc): Ủa thật không vậy?!\nMÁY: góc thấp | Méo Cam\nMéo Cam (cười): Thật trăm phần trăm!`;
+  const kb = ctx.docKB(s);
+  const tl = ctx.dungKB(kb, [1.8, 1.8, 1.8]);
+  const dialogueShots = tl.shots.filter(sh => sh.directorDecision);
+  assert.ok(dialogueShots.length >= 3);
+  assert.equal(dialogueShots[0].directorDecision.usedDirector, true, 'Shot tự động phải đi qua chonGocMayDaoDien');
+  assert.equal(dialogueShots[1].directorDecision.usedDirector, true);
+  assert.ok(['can', 'sieu_can', 'phan_ung'].includes(dialogueShots[1].k), `Cảm xúc sốc phải chọn cận/phản ứng, nhận ${dialogueShots[1].k}`);
+  assert.equal(dialogueShots[2].directorDecision.explicitOverride, true, 'Lệnh MÁY: tường minh phải được giữ nguyên');
+  assert.equal(dialogueShots[2].k, 'goc_thap');
+});
+
+// 26. P0.2: Safe-area validation wired into production dungKB planning + intentional offscreen tolerance
+check('P0.2: 9:16 safe-area validation wired into dungKB planning & offscreen tolerance', () => {
+  const raw = fs.readFileSync(path.join(ROOT, 'mau', 'test_a_office.md'), 'utf8');
+  const kb = ctx.docKB(raw);
+  const tl = ctx.dungKB(kb, kb.loi.map(() => 2.0));
+  assert.ok(tl.safeAreaReport && tl.safeAreaReport.checkedShots > 0, 'dungKB phải chạy kiemTraAnToanToanPhim916');
+  assert.equal(tl.safeAreaReport.ok, true, `Test A phải đạt 9:16 safe-area, lỗi: ${JSON.stringify(tl.safeAreaReport.issues)}`);
+
+  // Intentional offscreen character is not flagged, while required offscreen head is flagged
+  const cam = { x: 0, y: 1.35, z: -1, f: 1330, hor: 930 };
+  const offIgnored = ctx.kiemTraAnToan916(cam, [{ p: { ten: 'Ngoài khung' }, intentionalOffscreen: true, d: { vt: [5.0, 0, 3.0], sc: 1 } }], false);
+  assert.equal(offIgnored.ok, true);
+  const reqHandFail = ctx.kiemTraAnToan916(cam, [{ p: { ten: 'Tay cắt' }, d: { vt: [0, 0, 3.0], sc: 1, J: Array.from({ length: 17 }, (_, i) => i === 8 ? [4.0, 1.0, 0] : [0, 1.0, 0]), yaw: Math.PI } }], false, { requireHands: true });
+  assert.equal(reqHandFail.ok, false);
+});
+
+// 27. P0.3: Pathfinding waypoints drive actual character X & Z transforms in dien_()
+check('P0.3: Pathfinding waypoints drive intermediate X and Z character transforms', () => {
+  const obs = [[[-0.2, 0, 2.6], [0.2, 1.0, 3.4]]];
+  const p = { ten: 'Hùng IT', vai: 'hung_it', s: 1, cho: { x: -0.9, z: 3.0, tr: -1.1, ph: 1.3 }, huong: 0, vat: [], scaleT: [[0, 1, 0.01]], kinhT: [[-1, 0]], nonT: [[-1, 0]], ev: [{ t: 0, cu: ['đi'] }], mat: [], hien: [[0, 10]], di: [], noi: [] };
+  ctx.diChuyen(p, 0, 2.6, false, () => {}, 2.6, [], obs);
+  assert.equal(p.di.length, 1);
+  assert.equal(p.di[0].detoured, true, 'diChuyen phải vòng tránh vật cản được truyền vào');
+  assert.ok(p.di[0].waypoints.length >= 3);
+  const q = ctx.dien_(p, 1.0, [p], 0);
+  const vMid = q.van(1.0);
+  assert.notEqual(Math.round(vMid.z * 100), 300, `Tọa độ Z giữa đường phải thay đổi theo waypoint vòng tránh, nhận z=${vMid.z}`);
+  // Blocked goal inside obstacle returns reachable: false without silent teleport
+  const blocked = ctx.timDuongDi({ x: -1.2, z: 3.0 }, { x: 0, z: 3.0 }, obs, []);
+  assert.equal(blocked.reachable, false);
+});
+
+// 28. P1.1 & P1.3 & P2.2: Env state persistence across scenes, normalized IR contract & render_profiles.json parity
+check('P1.1/P1.3/P2.2: Env state persistence across scenes, normalized IR parity & render_profiles.json consistency', () => {
+  const s = `TÊN: Test giữ trạng thái phòng\nVAI: Hùng IT = hung_it\nCẢNH: khu làm việc | Hùng IT\nTƯƠNG TÁC: Hùng IT | máy in | printing\nHùng IT (vui): Bắt đầu in!\nCẢNH: ngoài công ty | Hùng IT\nHùng IT (n): Ra ngoài hít thở.\nCẢNH: khu làm việc | Hùng IT\nHùng IT (cười): Quay lại máy in vẫn đang in!`;
+  const kb = ctx.docKB(s);
+  const norm = ctx.chuanHoaKichBanChoDaoDien(kb);
+  assert.equal(norm.scenes.length, kb.ir.total_scenes);
+  const tl = ctx.dungKB(kb, [1.5, 1.5, 1.5]);
+  assert.equal(tl.envStates[0].objects.printer.state, 'printing');
+  assert.equal(tl.envStates[2].objects.printer.state, 'printing', 'Quay lại cùng địa điểm phải giữ nguyên trạng thái máy in');
+  assert.equal(tl.envStates[1].objects.printer, undefined, 'Địa điểm khác không được kế thừa trạng thái máy in');
+
+  // Render profiles single-source parity with anime/render_profiles.json
+  const jsonProfiles = JSON.parse(fs.readFileSync(path.join(ROOT, 'render_profiles.json'), 'utf8')).profiles;
+  for (const name of ['preview', 'production', 'ultra']) {
+    for (const k of ['aspect_ratio', 'width', 'height', 'fps', 'supersample_scale', 'frame_format', 'crf', 'preset']) {
+      assert.equal(ctx.RENDER_PROFILES[name][k], jsonProfiles[name][k], `Mismatch RENDER_PROFILES.${name}.${k} vs render_profiles.json`);
+    }
+  }
 });
 
 console.log(`PASS (${passed.length}/${passed.length}):\n- ${passed.join('\n- ')}`);

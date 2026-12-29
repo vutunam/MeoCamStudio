@@ -112,13 +112,33 @@ def nhip_cau(x):
         else: ra.append([int(i), int(i)])
     return [[round(a * .02, 2), round((b + 1) * .02, 2)] for a, b in ra if b - a >= 2]
 
-def can_chinh_tu(x, text, sr=SR, whisper_model=None):
-    """Căn chỉnh mốc thời gian từng từ theo âm thanh thực (faster-whisper word_timestamps hoặc fallback theo năng lượng giọng nói)."""
+def tai_bo_can_chinh(provider_name='auto'):
+    """Lazy-load alignment provider theo cấu hình. Không tải model khi FAKE_TTS=1 hoặc provider='none'."""
+    name = str(provider_name or 'auto').strip().lower()
+    if os.environ.get('FAKE_TTS') or name in ('none', 'off', 'fallback', ''):
+        return None, 'disabled_or_fake_tts'
+    if name in ('auto', 'whisper', 'faster-whisper', 'faster_whisper'):
+        try:
+            from faster_whisper import WhisperModel
+            model_id = os.environ.get('WHISPER_ALIGN_MODEL') or os.environ.get('WHISPER', 'small')
+            return WhisperModel(model_id, device='cpu', compute_type='int8'), 'ok'
+        except Exception as e:
+            return None, f'provider_unavailable: {e}'
+    return None, f'unknown_provider: {name}'
+
+
+def can_chinh_tu(x, text, sr=SR, whisper_model=None, provider_name='auto', allow_fallback=True, fallback_reason=None):
+    """Căn chỉnh mốc thời gian từng từ theo âm thanh thực (provider hoặc fallback theo năng lượng giọng nói)."""
     words_src = [w for w in str(text or '').strip().split() if w]
     dur = round(len(x) / float(sr), 3) if len(x) else 0.0
     if not words_src or dur <= 0:
-        return {'source': 'empty', 'low_confidence': True, 'confidence': 0.0, 'duration': dur, 'words': []}
-    if whisper_model is not None and not os.environ.get('FAKE_TTS'):
+        return {
+            'source': 'empty', 'provider': provider_name, 'provider_available': bool(whisper_model),
+            'low_confidence': True, 'confidence': 0.0, 'duration': dur,
+            'fallback_reason': 'empty_audio_or_text', 'valid_timestamps': False, 'words': []
+        }
+    err_reason = fallback_reason
+    if whisper_model is not None and (not os.environ.get('FAKE_TTS') or hasattr(whisper_model, '_is_test_double')):
         try:
             a16 = resample_poly(x.astype(np.float32), 160, 441).astype(np.float32) if sr == 44100 else x.astype(np.float32)
             segs, _ = whisper_model.transcribe(a16, language='vi', beam_size=2, word_timestamps=True)
@@ -127,16 +147,32 @@ def can_chinh_tu(x, text, sr=SR, whisper_model=None):
                 for wd in (getattr(seg, 'words', None) or []):
                     w_raw.append((str(wd.word).strip(), float(wd.start), float(wd.end), float(getattr(wd, 'probability', 0.8) or 0.8)))
             if w_raw:
+                # Kiểm tra tính đơn điệu hợp lệ của mốc thời gian từ provider
+                for _, s0, s1, _ in w_raw:
+                    if s0 < -0.05 or s1 < s0:
+                        raise ValueError(f'Non-monotonic word timestamp from provider: {s0}..{s1}')
                 avg_conf = sum(q[3] for q in w_raw) / len(w_raw)
                 mapped = []
+                prev_end = 0.0
                 for idx, w in enumerate(words_src):
                     j = min(len(w_raw) - 1, int(idx * len(w_raw) / len(words_src)))
-                    s0 = max(0.0, min(dur, w_raw[j][1]))
+                    s0 = max(prev_end, min(dur, w_raw[j][1]))
                     s1 = max(s0 + 0.04, min(dur, w_raw[j][2]))
+                    prev_end = s0
                     mapped.append({'w': w, 'start': round(s0, 3), 'end': round(s1, 3), 'confidence': round(w_raw[j][3], 3)})
-                return {'source': 'faster_whisper_word', 'low_confidence': avg_conf < 0.55, 'confidence': round(avg_conf, 3), 'duration': dur, 'words': mapped}
+                return {
+                    'source': 'faster_whisper_word', 'provider': provider_name, 'provider_available': True,
+                    'low_confidence': avg_conf < 0.55, 'confidence': round(avg_conf, 3), 'duration': dur,
+                    'fallback_reason': None, 'valid_timestamps': True, 'words': mapped
+                }
+            err_reason = 'provider_returned_no_words'
         except Exception as e:
-            log('  word alignment fallback:', e)
+            err_reason = f'provider_error: {e}'
+            if not allow_fallback:
+                raise RuntimeError(err_reason)
+    elif err_reason is None:
+        err_reason = 'no_provider_configured'
+
     # Fallback tường minh theo đoạn có tiếng thực (nhip_cau), ghi rõ nguồn để không giả lập độ chính xác
     segs = nhip_cau(x) or [[0.0, dur]]
     total_act = sum(max(0.04, b - a) for a, b in segs) or dur
@@ -156,11 +192,34 @@ def can_chinh_tu(x, text, sr=SR, whisper_model=None):
         acc += total_act * (wt / tot_w)
         t1 = max(t0 + 0.04, map_time(acc))
         mapped.append({'w': w, 'start': round(t0, 3), 'end': round(min(dur, t1), 3), 'confidence': 0.5})
-    return {'source': 'speech_envelope_fallback', 'low_confidence': True, 'confidence': 0.5, 'duration': dur, 'words': mapped}
+    return {
+        'source': 'speech_envelope_fallback', 'provider': provider_name, 'provider_available': bool(whisper_model),
+        'low_confidence': True, 'confidence': 0.5, 'duration': dur,
+        'fallback_reason': err_reason, 'valid_timestamps': True, 'words': mapped
+    }
 
-def kiem_tra_am_thanh(wav_path, expected_duration=None):
-    """Kiểm định chất lượng âm thanh đầu ra: thời lượng, độ lớn RMS, đỉnh true-peak, clipping, khoảng im lặng bất thường."""
+
+def can_chinh_danh_sach(G, loi, sr=SR, provider=None, provider_name='auto', allow_fallback=True):
+    """Caller sản xuất cho toàn bộ danh sách câu thoại: khởi tạo lazy provider nếu cần và căn chỉnh từng câu."""
+    reason = None
+    model = provider
+    if model is None:
+        model, reason = tai_bo_can_chinh(provider_name)
+    results = []
+    for x, l in zip(G, loi):
+        txt = l['hien'] if isinstance(l, dict) and 'hien' in l else (l['loi'] if isinstance(l, dict) else str(l))
+        results.append(can_chinh_tu(x, txt, sr=sr, whisper_model=model, provider_name=provider_name, allow_fallback=allow_fallback, fallback_reason=reason))
+    return results
+
+
+def kiem_tra_am_thanh(wav_path, expected_duration=None, stage='final_mix', missing_speech=None):
+    """Kiểm định chất lượng âm thanh đầu ra: thời lượng, độ lớn RMS, đỉnh true-peak, clipping, khoảng im lặng, thoại bị mất."""
     issues = []
+    if not os.path.exists(wav_path):
+        return {
+            'ok': False, 'inspected_artifact': os.path.basename(wav_path), 'inspected_stage': stage,
+            'issues': [{'severity': 'BLOCKER', 'code': 'AUDIO_FILE_MISSING', 'message': f'Không tìm thấy file âm thanh {wav_path}.'}]
+        }
     r, x = wavfile.read(wav_path)
     arr = x.astype(np.float32) / (32768.0 if x.dtype == np.int16 else 2147483648.0 if x.dtype == np.int32 else 1.0)
     if arr.ndim > 1: arr = arr.mean(1)
@@ -188,8 +247,16 @@ def kiem_tra_am_thanh(wav_path, expected_duration=None):
         issues.append({'severity': 'WARNING', 'code': 'AUDIO_CLIPPING', 'message': f'Phát hiện {clipped} mẫu bị vỡ tiếng (clipping).'})
     if max_sil > 4.5:
         issues.append({'severity': 'WARNING', 'code': 'AUDIO_LONG_SILENCE', 'message': f'Có khoảng lặng kéo dài {max_sil:.1f}s.'})
+    for ms in (missing_speech or []):
+        if isinstance(ms, dict) and ms.get('optional'):
+            issues.append({'severity': 'WARNING', 'code': 'MISSING_OPTIONAL_SPEECH', 'message': f"Thoại tùy chọn bị mất tiếng: {str(ms.get('text', ''))[:60]}"})
+        else:
+            txt = ms.get('text', ms) if isinstance(ms, dict) else ms
+            spk = ms.get('speaker', 'unknown') if isinstance(ms, dict) else 'unknown'
+            issues.append({'severity': 'BLOCKER', 'code': 'MISSING_REQUIRED_SPEECH', 'speaker': spk, 'message': f"Câu thoại bắt buộc của {spk} bị mất tiếng: {str(txt)[:60]}"})
     return {
         'ok': not any(i['severity'] in ('BLOCKER', 'ERROR') for i in issues),
+        'inspected_artifact': os.path.basename(wav_path), 'inspected_stage': stage,
         'sample_rate': int(r), 'duration': dur, 'rms_db': rms_db, 'peak_db': peak_db,
         'clipped_samples': clipped, 'max_silence_s': round(max_sil, 2), 'issues': issues
     }
