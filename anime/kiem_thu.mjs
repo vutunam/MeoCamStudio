@@ -35,7 +35,7 @@ function makeCtx() {
     const code = fs.readFileSync(path.join(ROOT, f), 'utf8');
     vm.runInContext(code, ctx, { filename: f });
   }
-  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, vePhuDeKaraoke})', ctx);
+  return vm.runInContext('({KHO, NOI_, VAI, VAT, CUCHI, CU_KHAC, MU_, NGHE, THE_GIOI, DIA_DIEM, DIA_DIEM_LOI, KET_NOI, BIA_CFG, BIA_BO_CUC, BIA_TYPO_STYLES, timNoi, timVai, ghepVai, moCanh, docKB, dungKB, mayQuay, vePhuDeKaraoke, phanTichBia, rutGonTieuDe, chamDiemUngVien, taoBiaDaoDien, biaKB, getBiaInfo:()=>window.BIA_INFO, stubRender:()=>{layCanh=()=>({b:"nhaSang",P:{}});veCanh=()=>{};}})', ctx);
 }
 
 const ctx = makeCtx();
@@ -261,6 +261,48 @@ check('Karaoke subtitles: short chunks & per-word yellow sweep timing', () => {
   }
   const gMock = { save(){}, restore(){}, translate(){}, scale(){}, beginPath(){}, rect(){}, clip(){}, strokeText(){}, fillText(){}, measureText: s => ({ width: String(s||'').length * 24 }) };
   ctx.vePhuDeKaraoke(gMock, tl.phude[0], (tl.phude[0].t0 + tl.phude[0].t1) / 2);
+});
+
+// 14. Thumbnail Director: analyzer, title shortener, 8 layouts, 6 typo styles, seed reproducibility & isolation
+check('Thumbnail Director: analysis, 8 layouts, 6 typo styles, seed & isolation', () => {
+  assert.equal(ctx.BIA_BO_CUC.length, 8);
+  assert.equal(ctx.BIA_TYPO_STYLES.length, 6);
+  const tShort = ctx.rutGonTieuDe('Ở CÁI VĂN PHÒNG NÀY, AI ĐI MUỘN SẼ ĐƯỢC LÀM SẾP MỘT NGÀY', '', '');
+  assert.ok(tShort.dong1 && tShort.dong2 && /LÀM SẾP/.test(tShort.dong2), `Tiêu đề rút gọn chưa nhấn mạnh: ${JSON.stringify(tShort)}`);
+
+  ctx.stubRender();
+  const raw = fs.readFileSync(path.join(ROOT, 'mau', 'test_b_neighborhood.md'), 'utf8');
+  const kb = ctx.docKB(raw);
+  const tl = ctx.dungKB(kb, kb.loi.map(() => 2.0));
+  const snapBefore = JSON.stringify({ T: tl.T, shots: tl.shots.length, phude: tl.phude.length, khung: kb.khung });
+
+  // Cùng seed phải cho kết quả giống hệt nhau
+  ctx.biaKB({ thumbnailSeed: 'seed-alpha' });
+  const info1 = JSON.parse(JSON.stringify(ctx.getBiaInfo()));
+  ctx.biaKB({ thumbnailSeed: 'seed-alpha' });
+  const info2 = JSON.parse(JSON.stringify(ctx.getBiaInfo()));
+  assert.deepEqual(info1.selected, info2.selected, 'Cùng thumbnailSeed phải tái lập 100%');
+  assert.equal(info1.candidates.length, 5, 'Phải sinh đủ 5 ứng viên để chấm điểm');
+
+  // Khác seed phải tạo sự đa dạng (ít nhất một trong các seed tạo khác biệt layout hoặc typo)
+  const combos = new Set();
+  for (const s_ of ['seed-1', 'seed-2', 'seed-3', 'seed-4', 'seed-5']) {
+    ctx.biaKB({ thumbnailSeed: s_ });
+    const inf = ctx.getBiaInfo();
+    combos.add(inf.selected.layout + ':' + inf.selected.typo);
+  }
+  assert.ok(combos.size >= 2, 'Các seed khác nhau phải tạo ra bố cục/typo đa dạng');
+
+  // Isolation: không mutate video timeline hay script state
+  const snapAfter = JSON.stringify({ T: tl.T, shots: tl.shots.length, phude: tl.phude.length, khung: kb.khung });
+  assert.equal(snapBefore, snapAfter, 'Thumbnail Director không được làm thay đổi trạng thái video');
+
+  // Single character + long title + safe fallback
+  const kb1 = ctx.docKB(`TÊN: Một mình ở văn phòng suốt đêm và cái kết không ai ngờ tới trong công ty\nCẢNH: khu làm việc | Méo Cam\nMéo Cam (sốc): Sao cả công ty tắt đèn hết rồi?!`);
+  ctx.dungKB(kb1, [2.0]);
+  const cOut = ctx.biaKB({ kb: kb1, thumbnailSeed: 'single-1' });
+  assert.ok(cOut && typeof cOut.toDataURL === 'function');
+  assert.equal(ctx.getBiaInfo().selected.actors[0], 'meo_cam');
 });
 
 console.log(`PASS (${passed.length}/${passed.length}):\n- ${passed.join('\n- ')}`);

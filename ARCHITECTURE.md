@@ -22,8 +22,12 @@
   - Camera `mayQuay()`: hỗ trợ `toan`, `rong`, `trung`, `can`, `sieu_can`, `hai_nguoi`, `nhom`, `qua_vai`, `phan_ung`, `theo_sat`, `dolly_vao`, `dolly_ra`, `pan`, `nghieng`.
   - Chuyển cảnh (`veChuyenCanh`): `cat`, `vut`, `graffiti`, `manga`, `hinh`, `dap`, `mo`.
   - Popup & Comedy VFX: `NHÃN NƠI:`, `TỪ KHÓA:`, `BONG BÓNG:`, `THẺ:`, hiệu ứng `dau_hoi`, `ngai_do`, `mat_xoay`, `no_tung`, `dong_bang`.
-- **`anime/dien_vien.js`**: bổ sung hành động tái sử dụng đa bối cảnh (`gọi món`, `phục vụ`, `trả tiền`, `nhận đồ`, `bấm thang máy`, `chờ đợi`, `nhìn quanh`, `chào nghiêm`, `đứng dậy`).
-- **`anime/kiem_thu.mjs`**: bộ test tự động 12 case (registry, resolver, backward compatibility 4 script cũ, 5 test A–E, chunk determinism).
+- **`anime/dien_vien.js`**: bổ sung hành động tái sử dụng đa bối cảnh (`gọi món`, `phục vụ`, `trả tiền`, `nhận đồ`, `bấm thang máy`, `chờ đợi`, `nhìn quanh`, `chào nghiêm`, `đứng dậy`, `rót trà`, `gói hàng`, `cân hàng`, `lau cốc`, `mời khách`).
+- **`anime/thumbnail/` (Thumbnail Director):**
+  - `phan_tich.js`: cấu hình `BIA_CFG`, PRNG deterministic (`taoRNG`), phân tích kịch bản (`phanTichBia`), rút gọn tiêu đề phân cấp (`rutGonTieuDe`), 8 họ bố cục & 6 phong cách Typography.
+  - `ve_bia.js`: hiệu ứng đồ họa thumbnail (`veHieuUngBia`), bộ Typography 6 style dùng font metrics thực tế (`veTieuDeBia`), và bộ dựng cảnh 3D độc lập trên canvas riêng (`veCanhBia`) không ảnh hưởng trạng thái video.
+  - `dao_dien.js`: sinh 5 ứng viên đa dạng, chấm điểm tự động theo 6 tiêu chí (`chamDiemUngVien`), chọn ứng viên cao điểm nhất, fallback an toàn (`biaAnToan`), tích hợp trực tiếp vào `biaKB(opt)` và `anime/lam_phim.py` (xuất `tam/bia_doc.jpg`).
+- **`anime/kiem_thu.mjs`**: bộ test tự động 17 case (registry, resolver, backward compatibility 4 script cũ, 5 test A–E, dàn nhân vật đời thường, hiệu ứng hình ảnh, phụ đề karaoke, Thumbnail Director, audit chồng chéo và chunk determinism).
 
 ## 3. Kiểm thử & Hạn chế hiện tại
 - Chạy kiểm thử logic & determinism: `node anime/kiem_thu.mjs`.
