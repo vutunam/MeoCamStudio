@@ -71,7 +71,7 @@ Mỗi dòng là **một lệnh** độc lập:
 
 ### 1.4. Ràng buộc kỹ thuật
 - Mỗi câu `KỂ:` hoặc câu thoại nên **≤ 25–30 từ**.
-- Tối đa **3 nhân vật** đứng cùng một khung hình để bố cục thoáng và không chật.
+- Hệ thống hỗ trợ **không giới hạn số nhân vật trong một cảnh** (tự động phân vai chính/phụ/nền, xếp nhiều lớp chiều sâu xen kẽ chống che mặt và tự chuyển multi-shot cận/trung khi nhóm đông ≥ 5 người).
 - Không dùng từ khóa/biển hiệu tiếng Trung Quốc hoặc Đài Loan.
 - Payload JSON gửi lên GitHub Actions (`.github/workflows/anime.yml`, input `job`):
   ```json

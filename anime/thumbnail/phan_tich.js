@@ -33,7 +33,7 @@ function taoRNG(seed){
 const BIA_BO_CUC=[
  {id:'hero_closeup',ten:'Hero Close-up',maxVai:1,canProp:0,cam:{z:-.2,f:2280,hor:920,y:1.30},slots:[{x:0,z:2.55,yaw:-.12,sc:1.08}],titlePos:'bottom'},
  {id:'confrontation',ten:'Character Confrontation',maxVai:2,canProp:0,cam:{z:-.8,f:1720,hor:900,y:1.32},slots:[{x:-.68,z:2.75,yaw:-.62,sc:1.02},{x:.68,z:2.75,yaw:.62,sc:1.02}],titlePos:'top_bottom'},
- {id:'group_comedy',ten:'Group Comedy',maxVai:3,canProp:1,cam:{z:-1.25,f:1480,hor:930,y:1.34},slots:[{x:0,z:2.55,yaw:0,sc:1.04},{x:-.92,z:2.95,yaw:-.45,sc:.96},{x:.92,z:2.95,yaw:.45,sc:.96}],titlePos:'bottom'},
+ {id:'group_comedy',ten:'Group Comedy',maxVai:6,canProp:1,cam:{z:-1.35,f:1420,hor:930,y:1.34},slots:[{x:0,z:2.55,yaw:0,sc:1.04},{x:-.92,z:2.95,yaw:-.45,sc:.96},{x:.92,z:2.95,yaw:.45,sc:.96},{x:-.46,z:3.55,yaw:-.2,sc:.90},{x:.46,z:3.55,yaw:.2,sc:.90},{x:0,z:4.1,yaw:0,sc:.86}],titlePos:'bottom'},
  {id:'giant_prop',ten:'Giant Prop',maxVai:2,canProp:1,giantProp:1,cam:{z:-1.0,f:1680,hor:930,y:1.30},slots:[{x:-.62,z:2.75,yaw:-.35,sc:1.0},{x:.72,z:3.05,yaw:.42,sc:.92}],titlePos:'bottom'},
  {id:'cinematic_scene',ten:'Cinematic Story Scene',maxVai:3,canProp:1,cam:{z:-1.45,f:1380,hor:950,y:1.36},slots:[{x:-.45,z:2.65,yaw:-.2,sc:1.0},{x:.65,z:3.0,yaw:.32,sc:.95},{x:-1.15,z:3.2,yaw:-.4,sc:.90}],titlePos:'top_bottom'},
  {id:'chaos_comedy',ten:'Chaos Composition',maxVai:3,canProp:1,chaos:1,cam:{z:-1.1,f:1580,hor:910,y:1.32,tilt:.06},slots:[{x:-.08,z:2.50,yaw:-.18,sc:1.06},{x:-.95,z:2.90,yaw:-.52,sc:.95},{x:.95,z:2.85,yaw:.55,sc:.95}],titlePos:'bottom'},
@@ -131,7 +131,7 @@ function phanTichBia(kb){
  return{
   title,badge,hookText,twistText,luatText,genre,world,
   palette:BIA_PALETTES[genre]||BIA_PALETTES.office_comedy,
-  chars:sortedVai.slice(0,3),
+  chars:sortedVai,
   props:uniqueProps.slice(0,4),
   envs:envs.length?envs:[{id:'vp_lam_viec',b:'nhaSang',ten:'Văn phòng'}],
   events:[...new Set(events)],

@@ -62,10 +62,11 @@ function chamDiemUngVien(cand,info,weights){
  if(!cand.actors.length||!VAI[cand.actors[0].vai])lyDo.push('thiếu nhân vật chính');
  if(!KHO[cand.env.id])lyDo.push('thiếu bối cảnh');
  if(!cand.title||(!cand.title.dong1&&!cand.title.dong2))lyDo.push('thiếu tiêu đề');
- // Kiểm tra chống chồng đè nhân vật trên trục X
+ // Kiểm tra chống chồng đè nhân vật trên cùng lớp chiều sâu
  let minDx=9;
  for(let i=0;i<cand.actors.length;i++)for(let j=i+1;j<cand.actors.length;j++){
-  minDx=Math.min(minDx,Math.abs(cand.actors[i].x-cand.actors[j].x));
+  const dz=Math.abs(cand.actors[i].z-cand.actors[j].z);
+  if(dz<.45)minDx=Math.min(minDx,Math.abs(cand.actors[i].x-cand.actors[j].x));
  }
  if(cand.actors.length>1&&minDx<.45)lyDo.push('nhân vật quá sát nhau');
  if(lyDo.length)return{ok:false,score:0,lyDo};

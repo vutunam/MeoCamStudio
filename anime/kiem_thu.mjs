@@ -347,4 +347,31 @@ Hùng IT (sốc): Sao tôi lại bé xíu thế này?!`;
   assert.ok(infoBia.events.includes('giant') && infoBia.events.includes('tiny'));
 });
 
+// 16. Dynamic Multi-Character Staging (1, 2, 3, 4, 5, 6, 8, 10, 12 nhân vật, không cắt bỏ, staggered depth, multi-shot)
+check('Dynamic multi-character staging: 1 to 12 characters, no truncation & multi-shot', () => {
+  const pool = [
+    ['Méo Cam', 'meo_cam'], ['Hùng IT', 'hung_it'], ['Sếp Hoàng', 'sep_hoang'], ['Chị Lan', 'chi_lan'],
+    ['Bé Na', 'be_na'], ['Tuấn Sales', 'tuan_sales'], ['Vy Content', 'vy_content'], ['Chú Ba', 'bao_ve_cty'],
+    ['Anh Shipper', 'shipper_cty'], ['Khách VIP', 'khach_hang'], ['Bà Tám Trà Đá', 'ba_tra_da'], ['Cô Bảy Bán Xôi', 'co_ban_xoi']
+  ];
+  for (const n of [1, 2, 3, 4, 5, 6, 8, 10, 12]) {
+    const sub = pool.slice(0, n);
+    const vaiLine = sub.map(([t, id]) => `${t} = ${id}`).join('; ');
+    const dsLine = sub.map(([t]) => t).join(', ');
+    const s = `TÊN: Họp ${n} người\nVAI: ${vaiLine}\nCẢNH: khu làm việc, sáng | ${dsLine}\n${sub[0][0]} (vui): Xin chào tất cả mọi người!\n${sub[Math.min(1, n - 1)][0]} (cười): Cả team đều có mặt đầy đủ rồi!`;
+    const kb = ctx.docKB(s);
+    assert.equal(kb.canh[0].ds.length, n, `Không được cắt bỏ nhân vật khi n=${n}`);
+    const tl = ctx.dungKB(kb, kb.loi.map(() => 2.0));
+    const actors = Object.values(tl.canh[0].P);
+    assert.equal(actors.length, n, `Tất cả ${n} nhân vật phải có trong timeline`);
+    for (const p of actors) assert.ok(p.cho && Number.isFinite(p.cho.x) && Number.isFinite(p.cho.z));
+    if (n >= 5) {
+      // Phải có nhiều lớp chiều sâu z (staggered rows) và multi-shot focus vào người nói
+      const zs = new Set(actors.map(p => Math.round(p.cho.z * 10)));
+      assert.ok(zs.size >= 2, `Nhóm ${n} người phải xếp nhiều lớp chiều sâu z`);
+      assert.ok(tl.shots.some(sh => sh.k === 'can' || sh.k === 'trung' || sh.k === 'hai_nguoi'), 'Nhóm đông phải tự chuyển multi-shot cận/trung');
+    }
+  }
+});
+
 console.log(`PASS (${passed.length}/${passed.length}):\n- ${passed.join('\n- ')}`);
