@@ -8,4 +8,4 @@ _test/
 tam/
 gui/
 .tmp_chrome_*/
-docs/screenshots/**/_frames_*/
+docs/screenshots/
