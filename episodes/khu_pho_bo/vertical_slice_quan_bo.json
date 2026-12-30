@@ -1,0 +1,273 @@
+{
+  "schema_version": "2.0.0",
+  "episode_id": "kpb_p2_vertical_slice",
+  "series_id": "khu_pho_bo",
+  "title": "Vertical Slice — Quán nhỏ của Bo (2.5D Stage)",
+  "metadata": {
+    "description": "Bài kiểm thử sân khấu 2.5D: Background + Interaction Stage + Foreground + Pixel-level Depth Occlusion + 3 góc camera.",
+    "language": "vi",
+    "duration": 18,
+    "fps": 30,
+    "resolution": { "width": 1080, "height": 1920 },
+    "seed": 2026,
+    "quality_profile": "preview",
+    "style": "doi_thuong",
+    "coordinate_system": { "x": "right", "y": "up", "z": "depth_forward", "units": "meters" }
+  },
+  "world": {
+    "world_id": "bo_neighborhood",
+    "initial_location": "quan_bo_25d",
+    "time_of_day": "morning",
+    "weather": "sunny",
+    "locations": [
+      {
+        "location_id": "quan_bo_25d",
+        "name": "Quán bánh mì nhỏ của Bo",
+        "outdoor": true,
+        "fallback_location_id": "quan_tra_da",
+        "transform": { "position": { "x": 0, "y": 0, "z": 0 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } },
+        "dimensions": { "width": 12, "height": 6, "depth": 16 },
+        "anchors": [
+          { "anchor_id": "anchor_sau_quay", "type": "standing_anchor", "transform": { "position": { "x": 0.05, "y": 0, "z": 3.55 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } } },
+          { "anchor_id": "anchor_truoc_quay", "type": "standing_anchor", "transform": { "position": { "x": 0.05, "y": 0, "z": 2.15 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } } },
+          { "anchor_id": "anchor_sau_cot_dien", "type": "standing_anchor", "transform": { "position": { "x": -0.25, "y": 0, "z": 3.25 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } } },
+          { "anchor_id": "anchor_npc_chu_tu", "type": "standing_anchor", "transform": { "position": { "x": 1.15, "y": 0, "z": 3.75 }, "rotation": { "x": 0, "y": 0.25, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } } },
+          { "anchor_id": "anchor_cam_rong", "type": "camera_anchor", "transform": { "position": { "x": 0.1, "y": 1.45, "z": -1.4 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } } }
+        ]
+      }
+    ]
+  },
+  "assets": {
+    "characters": [
+      {
+        "character_id": "bo_sinh_vien",
+        "name": "Bo",
+        "generator_id": "sdf_humanoid_v1",
+        "generator_version": "1.0.0",
+        "fallback_asset_id": "nam_lam",
+        "dimensions": { "width": 0.56, "height": 1.72, "depth": 0.36 },
+        "voice": { "voice_id": "Quốc Tuấn", "narrator_voice_id": "Quốc Tuấn" },
+        "default_transform": { "position": { "x": 0.05, "y": 0, "z": 3.55 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "character_id": "chu_xe_om",
+        "name": "Chú Tư",
+        "generator_id": "legacy_vai_v1",
+        "generator_version": "1.0.0",
+        "fallback_asset_id": "chu_xe_om",
+        "dimensions": { "width": 0.58, "height": 1.72, "depth": 0.38 },
+        "voice": { "voice_id": "Xuân Vĩnh" },
+        "default_transform": { "position": { "x": 1.15, "y": 0, "z": 3.75 }, "rotation": { "x": 0, "y": 0.25, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      }
+    ],
+    "animals": [],
+    "props": [
+      {
+        "prop_id": "quay_banh_mi",
+        "name": "Quầy bánh mì của Bo",
+        "generator_id": "mesh_prop_v1",
+        "generator_version": "1.0.0",
+        "type": "food_cart",
+        "material_spec": { "color": "#d49b63", "accent_color": "#d94f30" },
+        "dimensions": { "width": 1.45, "height": 1.24, "depth": 0.62 },
+        "transform": { "position": { "x": 0.0, "y": 0, "z": 2.85 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "prop_id": "ban_tra_da",
+        "name": "Bàn trà đá",
+        "generator_id": "mesh_prop_v1",
+        "generator_version": "1.0.0",
+        "type": "table",
+        "material_spec": { "color": "#b8824e" },
+        "dimensions": { "width": 0.78, "height": 0.62, "depth": 0.56 },
+        "transform": { "position": { "x": 1.42, "y": 0, "z": 3.10 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "prop_id": "ghe_nhua_1",
+        "name": "Ghế nhựa xanh 1",
+        "generator_id": "mesh_prop_v1",
+        "generator_version": "1.0.0",
+        "type": "chair",
+        "material_spec": { "color": "#2f78c4" },
+        "dimensions": { "width": 0.34, "height": 0.36, "depth": 0.34 },
+        "transform": { "position": { "x": 1.15, "y": 0, "z": 2.62 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "prop_id": "ghe_nhua_2",
+        "name": "Ghế nhựa đỏ 2",
+        "generator_id": "mesh_prop_v1",
+        "generator_version": "1.0.0",
+        "type": "chair",
+        "material_spec": { "color": "#cf433c" },
+        "dimensions": { "width": 0.34, "height": 0.36, "depth": 0.34 },
+        "transform": { "position": { "x": 1.72, "y": 0, "z": 2.65 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "prop_id": "coc_tra_da",
+        "name": "Cốc trà đá",
+        "generator_id": "mesh_prop_v1",
+        "generator_version": "1.0.0",
+        "type": "drink",
+        "dimensions": { "width": 0.09, "height": 0.14, "depth": 0.09 },
+        "transform": { "position": { "x": 1.38, "y": 0.62, "z": 3.05 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "prop_id": "banh_mi_bo",
+        "name": "Ổ bánh mì trên quầy",
+        "generator_id": "mesh_prop_v1",
+        "generator_version": "1.0.0",
+        "type": "food",
+        "material_spec": { "color": "#e3a14b" },
+        "dimensions": { "width": 0.28, "height": 0.11, "depth": 0.12 },
+        "transform": { "position": { "x": 0.22, "y": 0.90, "z": 2.82 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      }
+    ],
+    "environments": [
+      {
+        "environment_id": "env_day_nha_pho",
+        "name": "Dãy nhà phố nền sau",
+        "category": "neighborhood",
+        "generator_id": "khuon_room_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "layer_role": "background" },
+        "material": { "color": "#e8dcc4", "accent_color": "#2f6b9a" },
+        "dimensions": { "width": 9.5, "height": 5.4, "depth": 2.2 },
+        "transform": { "position": { "x": 0, "y": 0, "z": 8.8 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } },
+        "children": [
+          {
+            "environment_id": "env_nha_ben_trai",
+            "name": "Nhà phố bên trái",
+            "category": "building",
+            "generator_id": "khuon_room_v1",
+            "generator_version": "1.0.0",
+            "parameters": { "layer_role": "background" },
+            "material": { "color": "#d8c7b2", "accent_color": "#c95838" },
+            "dimensions": { "width": 3.6, "height": 4.6, "depth": 1.8 },
+            "transform": { "position": { "x": -3.2, "y": 0, "z": -1.2 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+          },
+          {
+            "environment_id": "env_cay_xa",
+            "name": "Cây xanh bên đường",
+            "category": "vegetation",
+            "generator_id": "khuon_room_v1",
+            "generator_version": "1.0.0",
+            "parameters": { "layer_role": "background" },
+            "material": { "color": "#3d8b4d" },
+            "dimensions": { "width": 1.9, "height": 3.6, "depth": 1.9 },
+            "transform": { "position": { "x": 3.2, "y": 0, "z": -2.4 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+          }
+        ]
+      },
+      {
+        "environment_id": "fg_cot_dien",
+        "name": "Cột điện tiền cảnh",
+        "category": "decoration",
+        "generator_id": "mesh_prop_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "layer_role": "foreground", "can_occlude": true },
+        "material": { "color": "#6b7280" },
+        "dimensions": { "width": 0.22, "height": 4.4, "depth": 0.22 },
+        "transform": { "position": { "x": -0.25, "y": 0, "z": 1.55 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "environment_id": "fg_mai_hien",
+        "name": "Mái hiên tiền cảnh",
+        "category": "decoration",
+        "generator_id": "mesh_prop_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "layer_role": "foreground", "can_occlude": true },
+        "material": { "color": "#c94436" },
+        "dimensions": { "width": 3.4, "height": 0.16, "depth": 0.9 },
+        "transform": { "position": { "x": 0, "y": 2.78, "z": 1.95 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "environment_id": "fg_canh_cay",
+        "name": "Cành cây gần camera",
+        "category": "vegetation",
+        "generator_id": "mesh_prop_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "layer_role": "foreground", "can_occlude": true },
+        "material": { "color": "#2f7a42" },
+        "dimensions": { "width": 1.1, "height": 0.45, "depth": 0.5 },
+        "transform": { "position": { "x": 0.95, "y": 2.38, "z": 1.45 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      }
+    ]
+  },
+  "cast": [
+    { "character_id": "bo_sinh_vien", "role": "protagonist", "is_narrator": true, "initial_location": "quan_bo_25d" },
+    { "character_id": "chu_xe_om", "role": "supporting", "is_narrator": false, "initial_location": "quan_bo_25d" }
+  ],
+  "scenes": [
+    {
+      "scene_id": "vs_scene_001",
+      "location_id": "quan_bo_25d",
+      "duration": 18,
+      "time_of_day": "morning",
+      "stage": {
+        "background": ["env_day_nha_pho", "env_nha_ben_trai", "env_cay_xa"],
+        "interaction_stage": ["quay_banh_mi", "ban_tra_da", "ghe_nhua_1", "ghe_nhua_2", "coc_tra_da", "banh_mi_bo"],
+        "foreground": ["fg_cot_dien", "fg_mai_hien", "fg_canh_cay"]
+      },
+      "actors": [
+        { "character_id": "bo_sinh_vien", "anchor_id": "anchor_sau_quay", "emotion": "vui", "offscreen": false, "props": [] },
+        { "character_id": "chu_xe_om", "anchor_id": "anchor_npc_chu_tu", "emotion": "n", "offscreen": false, "props": [] }
+      ],
+      "props": [
+        { "prop_id": "quay_banh_mi", "owner_id": null, "layer_role": "interaction_stage" },
+        { "prop_id": "ban_tra_da", "owner_id": null, "layer_role": "interaction_stage" },
+        { "prop_id": "ghe_nhua_1", "owner_id": null, "layer_role": "interaction_stage" },
+        { "prop_id": "ghe_nhua_2", "owner_id": null, "layer_role": "interaction_stage" },
+        { "prop_id": "coc_tra_da", "owner_id": null, "layer_role": "interaction_stage" },
+        { "prop_id": "banh_mi_bo", "owner_id": null, "layer_role": "interaction_stage" }
+      ],
+      "animals": [],
+      "actions": [
+        {
+          "action_id": "vs_bo_idle_sau_quay",
+          "actor_id": "bo_sinh_vien",
+          "action_type": "idle",
+          "start_time": 0,
+          "duration": 5.0,
+          "channel": "full_body"
+        },
+        {
+          "action_id": "vs_bo_walk_truoc_quay",
+          "actor_id": "bo_sinh_vien",
+          "action_type": "walk",
+          "start_time": 5.5,
+          "duration": 2.5,
+          "destination": { "x": 0.05, "y": 0, "z": 2.15 },
+          "channel": "locomotion"
+        },
+        {
+          "action_id": "vs_bo_walk_sau_cot_dien",
+          "actor_id": "bo_sinh_vien",
+          "action_type": "walk",
+          "start_time": 11.5,
+          "duration": 2.0,
+          "destination": { "x": -0.25, "y": 0, "z": 3.25 },
+          "channel": "locomotion"
+        }
+      ],
+      "dialogue": [
+        {
+          "dialogue_id": "vs_dlg_1",
+          "type": "narration",
+          "speaker_id": "bo_sinh_vien",
+          "text": "Đây là góc quán bánh mì nhỏ của tôi ở đầu khu phố.",
+          "start_time": 0.5,
+          "duration": 3.5,
+          "lip_sync_mode": "auto",
+          "emotion": "vui"
+        }
+      ],
+      "camera": {
+        "shots": [
+          { "shot_id": "shot_wide", "shot_type": "establishing", "target": "bo_sinh_vien", "camera_anchor": "anchor_cam_rong", "start_time": 0, "duration": 6, "movement": "static", "transition": "fade" },
+          { "shot_id": "shot_counter", "shot_type": "medium", "target": "quay_banh_mi", "start_time": 6, "duration": 6, "movement": "pan_right", "transition": "cut" },
+          { "shot_id": "shot_closeup", "shot_type": "close_up", "target": "bo_sinh_vien", "start_time": 12, "duration": 6, "movement": "dolly_in", "transition": "cut" }
+        ]
+      }
+    }
+  ]
+}

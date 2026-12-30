@@ -1,0 +1,27 @@
+{
+  "animal_id": "meo_tam_the",
+  "name": "Mèo Phố",
+  "species": "cat",
+  "generator_id": "procedural_cat_v1",
+  "generator_version": "1.0.0",
+  "seed": 4002,
+  "animation_profile": "domestic_cat",
+  "default_behavior": "idle",
+  "appearance": {
+    "fur_color": "#f0a44c",
+    "secondary_color": "#fff6e8",
+    "fur_pattern": "tabby",
+    "eye_color": "#3fb86a",
+    "body_length": 0.42,
+    "body_height": 0.28,
+    "head_size": 1.0,
+    "ear_size": 1.08,
+    "tail_length": 1.15,
+    "scale": 1.0
+  },
+  "transform": {
+    "position": { "x": 0.0, "y": 0.0, "z": 2.0 },
+    "rotation": { "x": 0.0, "y": 0.0, "z": 0.0 },
+    "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }
+  }
+}

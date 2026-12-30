@@ -6,5 +6,6 @@ job.json
 
 _test/
 tam/
-out/
 gui/
+.tmp_chrome_*/
+docs/screenshots/**/_frames_*/

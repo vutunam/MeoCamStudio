@@ -1,0 +1,123 @@
+{
+  "screenshots": [
+    {
+      "file": "01_front_view.png",
+      "t": 14.54,
+      "yawDeg": 0,
+      "pitchDeg": -3.7,
+      "camPos": "0.30,1.38,-0.50",
+      "bytes": 394116,
+      "sha256": "fb7e75d2fb49",
+      "renderMs": 10184.2
+    },
+    {
+      "file": "02_side_view.png",
+      "t": 14.54,
+      "yawDeg": 90,
+      "pitchDeg": -3.9,
+      "camPos": "-3.10,1.38,3.10",
+      "bytes": 428560,
+      "sha256": "a757bb50ae4b",
+      "renderMs": 23.9
+    },
+    {
+      "file": "03_rear_view.png",
+      "t": 14.54,
+      "yawDeg": -180,
+      "pitchDeg": -5.5,
+      "camPos": "0.30,1.48,6.50",
+      "bytes": 343207,
+      "sha256": "5f380b4c21b2",
+      "renderMs": 177.3
+    },
+    {
+      "file": "04_high_angle.png",
+      "t": 14.54,
+      "yawDeg": -6.7,
+      "pitchDeg": -37.2,
+      "camPos": "0.70,3.45,-0.30",
+      "bytes": 389462,
+      "sha256": "da64932811a4",
+      "renderMs": 144.7
+    },
+    {
+      "file": "05_low_angle.png",
+      "t": 14.54,
+      "yawDeg": 3.7,
+      "pitchDeg": 21.6,
+      "camPos": "0.10,0.42,0.00",
+      "bytes": 327695,
+      "sha256": "1e1b77804333",
+      "renderMs": 245.2
+    },
+    {
+      "file": "06_ots_left.png",
+      "t": 14.54,
+      "yawDeg": -40.1,
+      "pitchDeg": -3.1,
+      "camPos": "1.36,1.48,1.75",
+      "bytes": 247944,
+      "sha256": "b5bad85c8f7d",
+      "renderMs": 21.7
+    },
+    {
+      "file": "07_ots_right.png",
+      "t": 14.54,
+      "yawDeg": -66.3,
+      "pitchDeg": -3.1,
+      "camPos": "1.86,1.48,2.42",
+      "bytes": 281245,
+      "sha256": "acf0816b86a8",
+      "renderMs": 513.2
+    },
+    {
+      "file": "08_camera_pan.png",
+      "t": 14.54,
+      "yawDeg": 19.9,
+      "pitchDeg": 0,
+      "camPos": "0.05,1.38,-0.65",
+      "bytes": 469706,
+      "sha256": "cef6ace0ffdd",
+      "renderMs": 378.4
+    },
+    {
+      "file": "09_camera_tilt.png",
+      "t": 14.54,
+      "yawDeg": 0,
+      "pitchDeg": 15.5,
+      "camPos": "0.05,1.42,-0.35",
+      "bytes": 288668,
+      "sha256": "77104dd966b0",
+      "renderMs": 43.7
+    },
+    {
+      "file": "10_tracking.png",
+      "t": 12.85,
+      "yawDeg": 8.8,
+      "pitchDeg": -4.1,
+      "camPos": "-1.60,0.68,-1.47",
+      "bytes": 378932,
+      "sha256": "ff6c96aad8db",
+      "renderMs": 697.3
+    }
+  ],
+  "video": {
+    "path": "docs/screenshots/p61_camera/p61_full_3d_camera_preview.mp4",
+    "resolution": "540x960",
+    "fps": 12,
+    "frames": 120,
+    "uniqueFrames": 120,
+    "durationSec": 10,
+    "sizeBytes": 1553242,
+    "totalRenderSec": 1555.2
+  },
+  "performance": {
+    "matrixCalcMs": 0.00215,
+    "projectionMs": 0.0061,
+    "shaderUploadMs": 0.0004,
+    "noOcclusionCharMs": 0.2,
+    "withOcclusionCharMs": 0.12,
+    "depthOcclusionOverheadMs": -0.08,
+    "avgFrameRenderMs": 612.71
+  }
+}

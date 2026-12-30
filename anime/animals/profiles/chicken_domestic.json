@@ -1,0 +1,20 @@
+{
+  "animal_id": "ga_ta",
+  "name": "Gà Ta",
+  "species": "chicken",
+  "generator_id": "procedural_chicken_v1",
+  "generator_version": "1.0.0",
+  "seed": 4003,
+  "animation_profile": "domestic_chicken",
+  "default_behavior": "idle",
+  "appearance": {
+    "fur_color": "#f4ece0",
+    "secondary_color": "#c86a32",
+    "scale": 1.0
+  },
+  "transform": {
+    "position": { "x": 0.0, "y": 0.0, "z": 2.0 },
+    "rotation": { "x": 0.0, "y": 0.0, "z": 0.0 },
+    "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }
+  }
+}

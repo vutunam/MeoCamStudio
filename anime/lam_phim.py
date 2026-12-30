@@ -82,13 +82,14 @@ def phat_hien_backend():
 
 
 def mo(p, cfg=None):
-    a = ['--ignore-gpu-blocklist', '--allow-file-access-from-files', '--force-color-profile=srgb']
+    a = ['--ignore-gpu-blocklist', '--allow-file-access-from-files', '--force-color-profile=srgb', '--disable-dev-shm-usage']
     mt = dict(os.environ)
     mesa = glob.glob('/usr/share/vulkan/icd.d/lvp_icd*.json')
     backend = phat_hien_backend()
     if backend == 'egl-mesa-software':
         a += ['--use-angle=gl-egl', '--disable-accelerated-2d-canvas']
         mt['LIBGL_ALWAYS_SOFTWARE'] = '1'
+        mt.setdefault('GALLIUM_DRIVER', 'llvmpipe')
     elif backend == 'vulkan-lavapipe':
         a += ['--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface', '--disable-accelerated-2d-canvas']
         mt.update(VK_ICD_FILENAMES=mesa[0], VK_DRIVER_FILES=mesa[0])
@@ -133,8 +134,23 @@ def doc_job(path):
     raw = open(path, encoding='utf-8-sig').read()
     try:
         j = json.loads(raw, strict=False)
-        if isinstance(j, dict) and 'script' in j:
-            return j
+        if isinstance(j, dict):
+            sv = str(j.get('schema_version') or '')
+            if sv.startswith('2.'):
+                meta = j.get('metadata') or {}
+                aud = j.get('audio') or {}
+                return {
+                    'script': raw,
+                    'episode_v2': j,
+                    'job_id': j.get('episode_id'),
+                    'quality_profile': meta.get('quality_profile'),
+                    'fps': meta.get('fps'),
+                    'nhac': aud.get('music'),
+                    'nhac_vol': aud.get('music_volume', 50),
+                    'giong_ke': aud.get('narrator_voice') or 'Adam bựa'
+                }
+            if 'script' in j:
+                return j
     except Exception:
         pass
     return {'script': raw}
@@ -143,6 +159,19 @@ def doc_job(path):
 def kiem_dinh(job, out):
     """Kiểm định kịch bản sớm (fail-early) trước khi tải model TTS hoặc chạy render."""
     os.makedirs(out, exist_ok=True)
+    # P8: Preflight Node.js kiểm tra Strict Episode JSON V2 + Generator Compatibility trước khi mở Chromium
+    if job.get('episode_v2') and shutil.which('node'):
+        tmp_ep = os.path.join(out, '_episode_v2_preflight.json')
+        pre_out = os.path.join(out, 'preflight_v2.json')
+        with open(tmp_ep, 'w', encoding='utf-8') as f:
+            f.write(job['script'])
+        r = subprocess.run(['node', os.path.join(O, 'kiem_tra_v2_ci.mjs'), tmp_ep, '--out', pre_out], cwd=GOC, capture_output=True, text=True)
+        try:
+            os.remove(tmp_ep)
+        except Exception:
+            pass
+        if r.returncode != 0:
+            raise RuntimeError('Preflight Episode JSON V2 thất bại: ' + (r.stdout or r.stderr)[-400:])
     cfg = lay_cau_hinh(job)
     with sync_playwright() as p:
         b, pg, loi, backend = mo(p, cfg)

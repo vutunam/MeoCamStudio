@@ -1,0 +1,125 @@
+{
+  "catalog_version": "1.0.0",
+  "catalog_id": "khu_pho_bo",
+  "description": "Danh mục tài sản mẫu cho khu phố Việt Nam (quán bánh mì, trà đá, nhà phố, đường phố, xe cộ). Không chứa cốt truyện tập phim.",
+  "assets": {
+    "architecture": [
+      {
+        "asset_key": "nha_pho_2_tang",
+        "generator_id": "procedural_house_townhouse_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "width": 4.2, "depth": 3.0, "floors": 2, "wall_color": "#f0e2c8", "accent_color": "#2f6b9a", "door_type": "rolling_shutter", "balcony_type": "iron_rail", "has_awning": true }
+      },
+      {
+        "asset_key": "mat_tien_quan_bo",
+        "generator_id": "procedural_shop_front_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "shop_type": "quan_an", "width": 4.2, "height": 3.2, "depth": 2.2, "wall_color": "#f5e8d0", "sign_color": "#d94832", "awning_color": "#2e7d58" }
+      },
+      {
+        "asset_key": "mai_hien_soc_do",
+        "generator_id": "procedural_awning_balcony_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "kind": "striped_awning", "width": 3.6, "depth": 1.0, "color": "#d4483b" }
+      }
+    ],
+    "street": [
+      {
+        "asset_key": "duong_pho_via_he",
+        "generator_id": "procedural_street_road_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "length": 22, "sidewalk_depth": 5.5, "road_depth": 7.5, "has_drain": true, "has_markings": true }
+      },
+      {
+        "asset_key": "cot_dien_day_dien",
+        "generator_id": "procedural_utility_pole_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "height": 4.8, "radius": 0.11, "has_wires": true, "wire_span": 5.5, "wire_sag": 0.35 }
+      },
+      {
+        "asset_key": "cay_via_he",
+        "generator_id": "procedural_street_tree_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "height": 3.5, "canopy_radius": 1.05, "has_planter": true }
+      }
+    ],
+    "furniture": [
+      {
+        "asset_key": "quay_banh_mi_bo",
+        "generator_id": "procedural_banhmi_cart_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "width": 1.48, "depth": 0.66, "counter_height": 0.88, "cabinet_height": 0.56, "body_color": "#d69c5e", "accent_color": "#d94c32", "has_wheels": true, "has_glass_cabinet": true }
+      },
+      {
+        "asset_key": "ban_nhua_tra_da",
+        "generator_id": "procedural_plastic_table_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "shape": "square", "width": 0.72, "depth": 0.54, "height": 0.56, "color": "#2f78c4" }
+      },
+      {
+        "asset_key": "ghe_nhua_xanh",
+        "generator_id": "procedural_plastic_stool_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "height": 0.34, "width": 0.30, "color": "#2f78c4" }
+      },
+      {
+        "asset_key": "ghe_nhua_do",
+        "generator_id": "procedural_plastic_stool_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "height": 0.34, "width": 0.30, "color": "#d4443c" }
+      }
+    ],
+    "food_and_drink": [
+      {
+        "asset_key": "banh_mi_day_du",
+        "generator_id": "procedural_banhmi_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "state": "stuffed", "length": 0.28, "radius": 0.055 }
+      },
+      {
+        "asset_key": "khay_nguyen_lieu",
+        "generator_id": "procedural_food_tray_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "width": 0.44, "depth": 0.28, "height": 0.06 }
+      },
+      {
+        "asset_key": "coc_tra_da",
+        "generator_id": "procedural_iced_tea_glass_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "height": 0.14, "radius": 0.044, "fill_ratio": 0.78, "has_ice": true }
+      },
+      {
+        "asset_key": "binh_tra_da",
+        "generator_id": "procedural_tea_pitcher_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "height": 0.26, "radius": 0.085, "color": "#2f8fd0" }
+      }
+    ],
+    "household_and_vehicles": [
+      {
+        "asset_key": "khan_lau_ban",
+        "generator_id": "procedural_cleaning_cloth_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "width": 0.24, "depth": 0.18, "color": "#4fa3c8" }
+      },
+      {
+        "asset_key": "thot_dao_banh_mi",
+        "generator_id": "procedural_cutting_board_knife_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "width": 0.34, "depth": 0.24, "has_knife": true }
+      },
+      {
+        "asset_key": "hop_tien",
+        "generator_id": "procedural_cash_box_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "width": 0.24, "depth": 0.17, "height": 0.10, "color": "#2f6a96" }
+      },
+      {
+        "asset_key": "xe_may_pho_thong",
+        "generator_id": "procedural_motorbike_v1",
+        "generator_version": "1.0.0",
+        "parameters": { "color": "#d8453a", "scale": 1.0, "facing": 1 }
+      }
+    ]
+  }
+}

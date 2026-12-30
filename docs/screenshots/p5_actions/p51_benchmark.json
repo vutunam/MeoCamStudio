@@ -1,0 +1,601 @@
+{
+  "generatedAt": "2026-12-30T05:45:24.204Z",
+  "resolution": "540x960",
+  "renderer": "WebGL2 (Headless Chrome SwiftShader, scale=0.5)",
+  "totalFallbackBoxes": 0,
+  "ikContacts": [
+    {
+      "label": "bo_take_bread",
+      "t": 1.264,
+      "actor": "bo_sinh_vien",
+      "hand": "ikRight",
+      "obj": "banh_mi_1",
+      "anchor": "hand_grip",
+      "errorDist": 0.06,
+      "reachable": true,
+      "valid": true,
+      "code": "CONTACT_OK"
+    },
+    {
+      "label": "bo_place_board",
+      "t": 2.868,
+      "actor": "bo_sinh_vien",
+      "hand": "ikRight",
+      "obj": "banh_mi_1",
+      "anchor": "hand_grip",
+      "errorDist": 0.0565,
+      "reachable": false,
+      "valid": false,
+      "code": "UNREACHABLE_TARGET"
+    },
+    {
+      "label": "bo_pick_pitcher",
+      "t": 7.756,
+      "actor": "bo_sinh_vien",
+      "hand": "ikRight",
+      "obj": "binh_tra_1",
+      "anchor": "hand_grip",
+      "errorDist": 0.06,
+      "reachable": false,
+      "valid": false,
+      "code": "UNREACHABLE_TARGET"
+    },
+    {
+      "label": "bo_handover_bread",
+      "t": 14.544,
+      "actor": "bo_sinh_vien",
+      "hand": "ikRight",
+      "obj": "banh_mi_1",
+      "anchor": "hand_grip",
+      "errorDist": 0.1494,
+      "reachable": false,
+      "valid": false,
+      "code": "UNREACHABLE_TARGET"
+    },
+    {
+      "label": "chu_receive_bread",
+      "t": 14.544,
+      "actor": "chu_xe_om",
+      "hand": "ikRight",
+      "obj": "banh_mi_1",
+      "anchor": "hand_grip",
+      "errorDist": 0.06,
+      "reachable": true,
+      "valid": true,
+      "code": "CONTACT_OK"
+    },
+    {
+      "label": "bo_store_money",
+      "t": 20.116,
+      "actor": "bo_sinh_vien",
+      "hand": "ikRight",
+      "obj": "to_tien_1",
+      "anchor": "hand_grip",
+      "errorDist": 0.06,
+      "reachable": true,
+      "valid": true,
+      "code": "CONTACT_OK"
+    }
+  ],
+  "video": {
+    "file": "p5_ban_hang_continuous_preview.mp4",
+    "resolution": "540x960",
+    "fps": 12,
+    "durationSec": 8,
+    "actualRenderedFrames": 96,
+    "timeRange": [
+      11.5,
+      19.5
+    ],
+    "totalRenderWallSec": 1661.21,
+    "bytes": 329152
+  },
+  "benchmark": {
+    "coldStartRenderMs": 26814.7,
+    "warmAvgRenderMs": 1846.6,
+    "warmMinRenderMs": 892.2,
+    "warmMaxRenderMs": 2321.5,
+    "drawCallsPerFrame": 18,
+    "vboUploadsPerFrame": 5,
+    "glFinishPerFrame": 8,
+    "propCacheStats": {
+      "entries": 7,
+      "hits": 421,
+      "misses": 7
+    },
+    "samplePerPropMs": {
+      "banh_mi_1": {
+        "ms": 5,
+        "generator_id": "procedural_banhmi_v1",
+        "vertexCount": 4440,
+        "fromCache": true,
+        "isFallback": false
+      },
+      "binh_tra_1": {
+        "ms": 0.8,
+        "generator_id": "procedural_tea_pitcher_v1",
+        "vertexCount": 768,
+        "fromCache": true,
+        "isFallback": false
+      },
+      "to_tien_1": {
+        "ms": 0.2,
+        "generator_id": "procedural_banknote_v1",
+        "vertexCount": 108,
+        "fromCache": true,
+        "isFallback": false
+      },
+      "coc_tra_1": {
+        "ms": 1.5,
+        "generator_id": "procedural_iced_tea_glass_v1",
+        "vertexCount": 732,
+        "fromCache": false,
+        "isFallback": false
+      }
+    }
+  },
+  "shots": [
+    {
+      "file": "01_banh_mi_nguyen.png",
+      "t": 0.2,
+      "bytes": 384647,
+      "sha256": "bfc73362fe50",
+      "actionEvalMs": 0.2,
+      "renderMs": 26814.7,
+      "vboUploads": 5,
+      "glFinishCalls": 8,
+      "drawCalls": 18,
+      "fallbackCount": 0,
+      "perPropMs": {
+        "banh_mi_1": {
+          "ms": 6.1,
+          "generator_id": "procedural_banhmi_v1",
+          "vertexCount": 2220,
+          "fromCache": false,
+          "isFallback": false
+        },
+        "binh_tra_1": {
+          "ms": 106.8,
+          "generator_id": "procedural_tea_pitcher_v1",
+          "vertexCount": 768,
+          "fromCache": false,
+          "isFallback": false
+        },
+        "to_tien_1": {
+          "ms": 0.5,
+          "generator_id": "procedural_banknote_v1",
+          "vertexCount": 108,
+          "fromCache": false,
+          "isFallback": false
+        },
+        "coc_tra_1": {
+          "ms": 534.1,
+          "generator_id": "procedural_iced_tea_glass_v1",
+          "vertexCount": 732,
+          "fromCache": false,
+          "isFallback": false
+        }
+      }
+    },
+    {
+      "file": "02_banh_mi_tren_thot.png",
+      "t": 3.2,
+      "bytes": 382927,
+      "sha256": "808b29969e5f",
+      "actionEvalMs": 0.3,
+      "renderMs": 106.4,
+      "vboUploads": 5,
+      "glFinishCalls": 8,
+      "drawCalls": 18,
+      "fallbackCount": 0,
+      "perPropMs": {
+        "banh_mi_1": {
+          "ms": 3.3,
+          "generator_id": "procedural_banhmi_v1",
+          "vertexCount": 2220,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "binh_tra_1": {
+          "ms": 1.6,
+          "generator_id": "procedural_tea_pitcher_v1",
+          "vertexCount": 768,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "to_tien_1": {
+          "ms": 0.5,
+          "generator_id": "procedural_banknote_v1",
+          "vertexCount": 108,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "coc_tra_1": {
+          "ms": 1.7,
+          "generator_id": "procedural_iced_tea_glass_v1",
+          "vertexCount": 732,
+          "fromCache": true,
+          "isFallback": false
+        }
+      }
+    },
+    {
+      "file": "03_banh_mi_chuan_bi.png",
+      "t": 5.5,
+      "bytes": 385145,
+      "sha256": "a5517bbde4a3",
+      "actionEvalMs": 0.4,
+      "renderMs": 2174.2,
+      "vboUploads": 5,
+      "glFinishCalls": 8,
+      "drawCalls": 18,
+      "fallbackCount": 0,
+      "perPropMs": {
+        "banh_mi_1": {
+          "ms": 36.7,
+          "generator_id": "procedural_banhmi_v1",
+          "vertexCount": 15360,
+          "fromCache": false,
+          "isFallback": false
+        },
+        "binh_tra_1": {
+          "ms": 0.6,
+          "generator_id": "procedural_tea_pitcher_v1",
+          "vertexCount": 768,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "to_tien_1": {
+          "ms": 0.3,
+          "generator_id": "procedural_banknote_v1",
+          "vertexCount": 108,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "coc_tra_1": {
+          "ms": 0.7,
+          "generator_id": "procedural_iced_tea_glass_v1",
+          "vertexCount": 732,
+          "fromCache": true,
+          "isFallback": false
+        }
+      }
+    },
+    {
+      "file": "04_banh_mi_da_goi.png",
+      "t": 6.8,
+      "bytes": 385438,
+      "sha256": "ed83b782324c",
+      "actionEvalMs": 0.2,
+      "renderMs": 370,
+      "vboUploads": 5,
+      "glFinishCalls": 8,
+      "drawCalls": 18,
+      "fallbackCount": 0,
+      "perPropMs": {
+        "banh_mi_1": {
+          "ms": 19.8,
+          "generator_id": "procedural_banhmi_v1",
+          "vertexCount": 4440,
+          "fromCache": false,
+          "isFallback": false
+        },
+        "binh_tra_1": {
+          "ms": 1.3,
+          "generator_id": "procedural_tea_pitcher_v1",
+          "vertexCount": 768,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "to_tien_1": {
+          "ms": 0.2,
+          "generator_id": "procedural_banknote_v1",
+          "vertexCount": 108,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "coc_tra_1": {
+          "ms": 1.2,
+          "generator_id": "procedural_iced_tea_glass_v1",
+          "vertexCount": 732,
+          "fromCache": true,
+          "isFallback": false
+        }
+      }
+    },
+    {
+      "file": "05_bo_cam_banh.png",
+      "t": 12.9,
+      "bytes": 399734,
+      "sha256": "20875ea6deb5",
+      "actionEvalMs": 0.2,
+      "renderMs": 216.3,
+      "vboUploads": 5,
+      "glFinishCalls": 8,
+      "drawCalls": 18,
+      "fallbackCount": 0,
+      "perPropMs": {
+        "banh_mi_1": {
+          "ms": 5,
+          "generator_id": "procedural_banhmi_v1",
+          "vertexCount": 4440,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "binh_tra_1": {
+          "ms": 0.8,
+          "generator_id": "procedural_tea_pitcher_v1",
+          "vertexCount": 768,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "to_tien_1": {
+          "ms": 0.2,
+          "generator_id": "procedural_banknote_v1",
+          "vertexCount": 108,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "coc_tra_1": {
+          "ms": 1.5,
+          "generator_id": "procedural_iced_tea_glass_v1",
+          "vertexCount": 732,
+          "fromCache": false,
+          "isFallback": false
+        }
+      }
+    },
+    {
+      "file": "06_bo_trao_banh.png",
+      "t": 14.3,
+      "bytes": 405954,
+      "sha256": "be0f1dc87fde",
+      "actionEvalMs": 0.5,
+      "renderMs": 2150.9,
+      "vboUploads": 5,
+      "glFinishCalls": 8,
+      "drawCalls": 18,
+      "fallbackCount": 0,
+      "perPropMs": {
+        "banh_mi_1": {
+          "ms": 312.3,
+          "generator_id": "procedural_banhmi_v1",
+          "vertexCount": 4440,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "binh_tra_1": {
+          "ms": 0.2,
+          "generator_id": "procedural_tea_pitcher_v1",
+          "vertexCount": 768,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "to_tien_1": {
+          "ms": 0.2,
+          "generator_id": "procedural_banknote_v1",
+          "vertexCount": 108,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "coc_tra_1": {
+          "ms": 0.2,
+          "generator_id": "procedural_iced_tea_glass_v1",
+          "vertexCount": 732,
+          "fromCache": true,
+          "isFallback": false
+        }
+      }
+    },
+    {
+      "file": "07_chu_nhan_banh.png",
+      "t": 14.6,
+      "bytes": 406444,
+      "sha256": "7c6b51d064a9",
+      "actionEvalMs": 0.2,
+      "renderMs": 2199.8,
+      "vboUploads": 5,
+      "glFinishCalls": 8,
+      "drawCalls": 18,
+      "fallbackCount": 0,
+      "perPropMs": {
+        "banh_mi_1": {
+          "ms": 1.2,
+          "generator_id": "procedural_banhmi_v1",
+          "vertexCount": 4440,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "binh_tra_1": {
+          "ms": 0.3,
+          "generator_id": "procedural_tea_pitcher_v1",
+          "vertexCount": 768,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "to_tien_1": {
+          "ms": 1.8,
+          "generator_id": "procedural_banknote_v1",
+          "vertexCount": 108,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "coc_tra_1": {
+          "ms": 0.3,
+          "generator_id": "procedural_iced_tea_glass_v1",
+          "vertexCount": 732,
+          "fromCache": true,
+          "isFallback": false
+        }
+      }
+    },
+    {
+      "file": "08_chu_cam_banh.png",
+      "t": 15.4,
+      "bytes": 400908,
+      "sha256": "3b28dd1e02fc",
+      "actionEvalMs": 0.3,
+      "renderMs": 1237.1,
+      "vboUploads": 5,
+      "glFinishCalls": 8,
+      "drawCalls": 18,
+      "fallbackCount": 0,
+      "perPropMs": {
+        "banh_mi_1": {
+          "ms": 10.6,
+          "generator_id": "procedural_banhmi_v1",
+          "vertexCount": 4440,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "binh_tra_1": {
+          "ms": 4.5,
+          "generator_id": "procedural_tea_pitcher_v1",
+          "vertexCount": 768,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "to_tien_1": {
+          "ms": 0.6,
+          "generator_id": "procedural_banknote_v1",
+          "vertexCount": 108,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "coc_tra_1": {
+          "ms": 1.7,
+          "generator_id": "procedural_iced_tea_glass_v1",
+          "vertexCount": 732,
+          "fromCache": true,
+          "isFallback": false
+        }
+      }
+    },
+    {
+      "file": "09_bo_cam_binh_tra.png",
+      "t": 7.95,
+      "bytes": 384871,
+      "sha256": "fe94dd287b53",
+      "actionEvalMs": 0.3,
+      "renderMs": 891.4,
+      "vboUploads": 5,
+      "glFinishCalls": 8,
+      "drawCalls": 18,
+      "fallbackCount": 0,
+      "perPropMs": {
+        "binh_tra_1": {
+          "ms": 2.2,
+          "generator_id": "procedural_tea_pitcher_v1",
+          "vertexCount": 768,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "banh_mi_1": {
+          "ms": 1.5,
+          "generator_id": "procedural_banhmi_v1",
+          "vertexCount": 4440,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "coc_tra_1": {
+          "ms": 0.6,
+          "generator_id": "procedural_iced_tea_glass_v1",
+          "vertexCount": 732,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "to_tien_1": {
+          "ms": 0.5,
+          "generator_id": "procedural_banknote_v1",
+          "vertexCount": 108,
+          "fromCache": true,
+          "isFallback": false
+        }
+      }
+    },
+    {
+      "file": "10_tra_trong_coc.png",
+      "t": 10.6,
+      "bytes": 382133,
+      "sha256": "7d2268c4159f",
+      "actionEvalMs": 0.2,
+      "renderMs": 2225.7,
+      "vboUploads": 5,
+      "glFinishCalls": 8,
+      "drawCalls": 18,
+      "fallbackCount": 0,
+      "perPropMs": {
+        "binh_tra_1": {
+          "ms": 1.8,
+          "generator_id": "procedural_tea_pitcher_v1",
+          "vertexCount": 768,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "coc_tra_1": {
+          "ms": 2.7,
+          "generator_id": "procedural_iced_tea_glass_v1",
+          "vertexCount": 732,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "banh_mi_1": {
+          "ms": 2.1,
+          "generator_id": "procedural_banhmi_v1",
+          "vertexCount": 4440,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "to_tien_1": {
+          "ms": 0.6,
+          "generator_id": "procedural_banknote_v1",
+          "vertexCount": 108,
+          "fromCache": true,
+          "isFallback": false
+        }
+      }
+    },
+    {
+      "file": "11_bo_cat_tien.png",
+      "t": 20.4,
+      "bytes": 393731,
+      "sha256": "909a00e045e3",
+      "actionEvalMs": 0.5,
+      "renderMs": 2242.6,
+      "vboUploads": 5,
+      "glFinishCalls": 8,
+      "drawCalls": 18,
+      "fallbackCount": 0,
+      "perPropMs": {
+        "banh_mi_1": {
+          "ms": 46.1,
+          "generator_id": "procedural_banhmi_v1",
+          "vertexCount": 4440,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "to_tien_1": {
+          "ms": 0.2,
+          "generator_id": "procedural_banknote_v1",
+          "vertexCount": 108,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "binh_tra_1": {
+          "ms": 0.5,
+          "generator_id": "procedural_tea_pitcher_v1",
+          "vertexCount": 768,
+          "fromCache": true,
+          "isFallback": false
+        },
+        "coc_tra_1": {
+          "ms": 58.8,
+          "generator_id": "procedural_iced_tea_glass_v1",
+          "vertexCount": 732,
+          "fromCache": true,
+          "isFallback": false
+        }
+      }
+    }
+  ]
+}

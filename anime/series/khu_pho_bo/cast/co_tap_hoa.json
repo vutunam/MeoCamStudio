@@ -1,0 +1,52 @@
+{
+  "identity": {
+    "character_id": "co_tap_hoa",
+    "generator_id": "procedural_humanoid_anime_v1",
+    "generator_version": "1.0.0",
+    "name": "Cô Hạnh Tạp Hóa",
+    "series_id": "khu_pho_bo",
+    "character_revision": "1.0.0",
+    "random_seed": 1003
+  },
+  "body": {
+    "gender_presentation": "female",
+    "age_appearance": "adult",
+    "height": 1.64,
+    "body_shape": "average",
+    "belly": 0.04
+  },
+  "face": {
+    "skin_tone": "#f4bc94",
+    "eye_shape": "gentle",
+    "eye_color": "#3b231c",
+    "eye_highlight": "#b87644",
+    "facial_details": { "glasses": true, "beard_length": 0 }
+  },
+  "hair": {
+    "hairstyle_id": "bob",
+    "color": "#2f2228",
+    "length": "medium",
+    "volume": 1.0
+  },
+  "default_outfit": "shopkeeper",
+  "outfits": {
+    "shopkeeper": {
+      "label": "Áo hoa tạp hóa & tạp dề nâu",
+      "upper_body": { "type": "floral", "color": "#3fb8a8", "collar_color": "#287c72", "long_sleeves": false },
+      "lower_body": { "type": "pants", "color": "#334155" },
+      "shoes": { "type": "sandals", "color": "#5a4a4a" },
+      "apron": { "enabled": true, "color": "#7c4d32" },
+      "accessories": [{ "type": "glasses" }]
+    }
+  },
+  "animation_profile": {
+    "idle": "alert_vendor",
+    "walk": "quick",
+    "talk": "lively"
+  },
+  "voice": {
+    "voice_id": "Mai Anh",
+    "speaking_style": "sharp_friendly",
+    "pitch": 1.04
+  }
+}

@@ -1,0 +1,539 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meocamstudio.local/schemas/episode.schema.v2.json",
+  "title": "MeoCamStudio Episode JSON V2",
+  "description": "Official Episode JSON V2 schema for the MeoCamStudio JSON-Driven 2.5D/3D Procedural Anime Engine.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "episode_id",
+    "series_id",
+    "title",
+    "metadata",
+    "world",
+    "assets",
+    "cast",
+    "scenes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^2\\.\\d+\\.\\d+$",
+      "description": "Semantic version of Episode JSON V2 schema (e.g. 2.0.0)."
+    },
+    "episode_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{1,63}$"
+    },
+    "series_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{1,63}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["duration", "fps", "resolution", "seed", "quality_profile"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string", "maxLength": 1000 },
+        "language": { "type": "string", "default": "vi" },
+        "duration": { "type": "number", "exclusiveMinimum": 0 },
+        "fps": { "type": "integer", "minimum": 12, "maximum": 60 },
+        "resolution": {
+          "type": "object",
+          "required": ["width", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "width": { "type": "integer", "minimum": 360, "maximum": 4320 },
+            "height": { "type": "integer", "minimum": 360, "maximum": 4320 }
+          }
+        },
+        "seed": { "type": "integer", "minimum": 0 },
+        "quality_profile": {
+          "type": "string",
+          "enum": ["preview", "production", "ultra"]
+        },
+        "style": {
+          "type": "string",
+          "enum": ["tu_dong", "hai_van_phong", "doi_thuong", "kich_tinh", "slice_of_life"]
+        },
+        "coordinate_system": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": "string", "enum": ["right", "left"] },
+            "y": { "type": "string", "enum": ["up", "down"] },
+            "z": { "type": "string", "enum": ["depth_forward", "depth_backward"] },
+            "units": { "type": "string", "enum": ["meters"] }
+          }
+        }
+      }
+    },
+    "world": {
+      "type": "object",
+      "required": ["world_id", "initial_location", "time_of_day", "locations"],
+      "additionalProperties": false,
+      "properties": {
+        "world_id": { "type": "string", "minLength": 1 },
+        "initial_location": { "type": "string", "minLength": 1 },
+        "time_of_day": {
+          "type": "string",
+          "enum": ["morning", "noon", "afternoon", "evening", "night", "indoor_day", "indoor_night"]
+        },
+        "weather": {
+          "type": "string",
+          "enum": ["sunny", "cloudy", "rainy", "windy", "foggy", "clear"]
+        },
+        "lighting": { "type": "object" },
+        "environment": { "type": "object" },
+        "config": { "type": "object" },
+        "locations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/location" }
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "required": ["characters", "props", "environments"],
+      "additionalProperties": false,
+      "properties": {
+        "characters": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/characterAsset" }
+        },
+        "animals": {
+          "type": "array",
+          "default": [],
+          "items": { "$ref": "#/$defs/animalAsset" }
+        },
+        "props": {
+          "type": "array",
+          "default": [],
+          "items": { "$ref": "#/$defs/propAsset" }
+        },
+        "environments": {
+          "type": "array",
+          "default": [],
+          "items": { "$ref": "#/$defs/environmentAsset" }
+        }
+      }
+    },
+    "cast": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["character_id"],
+        "additionalProperties": false,
+        "properties": {
+          "character_id": { "type": "string", "minLength": 1 },
+          "role": { "type": "string" },
+          "is_narrator": { "type": "boolean" },
+          "initial_location": { "type": "string" },
+          "initial_anchor": { "type": "string" },
+          "initial_transform": { "$ref": "#/$defs/transform" },
+          "initial_emotion": { "type": "string" },
+          "initial_outfit": { "type": "string" },
+          "initial_props": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/scene" }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "music": { "type": "string" },
+        "music_volume": { "type": "number", "minimum": 0, "maximum": 100 },
+        "narrator_voice": { "type": "string" },
+        "ambience": { "type": "string" }
+      }
+    },
+    "subtitles": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "style": { "type": "string", "enum": ["karaoke", "standard", "none"] },
+        "safe_y": { "type": "number" }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "object",
+      "required": ["x", "y", "z"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" }
+      }
+    },
+    "dimensions": {
+      "type": "object",
+      "required": ["width", "height", "depth"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "depth": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": { "$ref": "#/$defs/vec3" },
+        "rotation": { "$ref": "#/$defs/vec3" },
+        "scale": { "$ref": "#/$defs/vec3" }
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "required": ["anchor_id", "type", "transform"],
+      "additionalProperties": false,
+      "properties": {
+        "anchor_id": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "standing_anchor",
+            "sitting_anchor",
+            "entrance_anchor",
+            "exit_anchor",
+            "interaction_anchor",
+            "hand_grip_anchor",
+            "object_target_anchor",
+            "camera_anchor"
+          ]
+        },
+        "transform": { "$ref": "#/$defs/transform" },
+        "metadata": { "type": "object" }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": ["location_id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "location_id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "fallback_location_id": { "type": "string" },
+        "outdoor": { "type": "boolean" },
+        "transform": { "$ref": "#/$defs/transform" },
+        "dimensions": { "$ref": "#/$defs/dimensions" },
+        "anchors": { "type": "array", "items": { "$ref": "#/$defs/anchor" } },
+        "entrances": { "type": "array", "items": { "type": "string" } },
+        "exits": { "type": "array", "items": { "type": "string" } },
+        "connected_locations": { "type": "array", "items": { "type": "string" } },
+        "environment_refs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "characterAsset": {
+      "type": "object",
+      "required": ["character_id", "generator_id", "generator_version", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "character_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+        "generator_id": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{1,63}$" },
+        "generator_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "fallback_asset_id": { "type": "string" },
+        "appearance": { "type": "object" },
+        "body": { "type": "object" },
+        "face": { "type": "object" },
+        "hair": { "type": "object" },
+        "eyes": { "type": "object" },
+        "outfit": { "type": "object" },
+        "accessories": { "type": "array", "items": { "type": "object" } },
+        "dimensions": { "$ref": "#/$defs/dimensions" },
+        "voice": {
+          "type": "object",
+          "properties": {
+            "voice_id": { "type": "string" },
+            "narrator_voice_id": { "type": "string" },
+            "pitch": { "type": "number" },
+            "speed": { "type": "number" }
+          }
+        },
+        "animation_profile": { "type": "object" },
+        "default_transform": { "$ref": "#/$defs/transform" }
+      }
+    },
+    "animalAsset": {
+      "type": "object",
+      "required": ["animal_id", "species", "generator_id", "generator_version"],
+      "additionalProperties": false,
+      "properties": {
+        "animal_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+        "name": { "type": "string" },
+        "species": { "type": "string", "enum": ["dog", "cat", "chicken", "bird"] },
+        "generator_id": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{1,63}$" },
+        "generator_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "appearance": { "type": "object" },
+        "scale": { "type": "number", "exclusiveMinimum": 0 },
+        "animation_profile": { "type": "object" },
+        "behavior": { "type": "object" },
+        "default_transform": { "$ref": "#/$defs/transform" },
+        "interaction_points": { "type": "array", "items": { "$ref": "#/$defs/anchor" } }
+      }
+    },
+    "propAsset": {
+      "type": "object",
+      "required": ["prop_id", "generator_id", "generator_version", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "prop_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+        "name": { "type": "string" },
+        "generator_id": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{1,63}$" },
+        "generator_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "type": { "type": "string", "minLength": 1 },
+        "fallback_asset_id": { "type": "string" },
+        "geometry_spec": { "type": "object" },
+        "material_spec": { "type": "object" },
+        "dimensions": { "$ref": "#/$defs/dimensions" },
+        "transform": { "$ref": "#/$defs/transform" },
+        "interaction_points": { "type": "array", "items": { "$ref": "#/$defs/anchor" } },
+        "grip_points": { "type": "array", "items": { "$ref": "#/$defs/anchor" } },
+        "state": { "type": "object" }
+      }
+    },
+    "environmentAsset": {
+      "type": "object",
+      "required": ["environment_id", "generator_id", "generator_version"],
+      "additionalProperties": false,
+      "properties": {
+        "environment_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+        "name": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": ["background", "neighborhood", "building", "room", "street", "shop", "furniture", "decoration", "vegetation"]
+        },
+        "generator_id": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{1,63}$" },
+        "generator_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "parameters": { "type": "object" },
+        "transform": { "$ref": "#/$defs/transform" },
+        "dimensions": { "$ref": "#/$defs/dimensions" },
+        "anchors": { "type": "array", "items": { "$ref": "#/$defs/anchor" } },
+        "material": { "type": "object" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/environmentAsset" }
+        }
+      }
+    },
+    "sceneAction": {
+      "type": "object",
+      "required": ["action_id", "actor_id", "action_type", "start_time", "duration"],
+      "additionalProperties": false,
+      "properties": {
+        "action_id": { "type": "string", "minLength": 1 },
+        "actor_id": { "type": "string", "minLength": 1 },
+        "action_type": {
+          "type": "string",
+          "enum": [
+            "idle", "move", "walk", "run", "turn", "sit", "stand",
+            "gesture", "clean", "pickup", "place", "handover", "use",
+            "interact", "look_at", "react", "scale", "sniff", "bark",
+            "enter", "exit", "wave", "stop"
+          ]
+        },
+        "start_time": { "type": "number", "minimum": 0 },
+        "duration": { "type": "number", "exclusiveMinimum": 0 },
+        "target_id": { "type": ["string", "null"] },
+        "prop_id": { "type": ["string", "null"] },
+        "interaction_point": { "type": ["string", "null"] },
+        "destination": { "$ref": "#/$defs/vec3" },
+        "animation": { "type": "string" },
+        "emotion": { "type": "string" },
+        "channel": {
+          "type": "string",
+          "enum": ["full_body", "locomotion", "torso", "arm_hand", "head_gaze", "face_mouth"]
+        },
+        "priority": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "depends_on": { "type": "array", "items": { "type": "string" } },
+        "preconditions": { "type": "array", "items": { "type": "string" } },
+        "resulting_state": { "type": "object" },
+        "interrupts": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "sceneDialogue": {
+      "type": "object",
+      "required": ["dialogue_id", "type", "speaker_id", "text", "start_time"],
+      "additionalProperties": false,
+      "properties": {
+        "dialogue_id": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": ["narration", "direct_dialogue", "internal_monologue", "offscreen_dialogue"]
+        },
+        "speaker_id": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1 },
+        "start_time": { "type": "number", "minimum": 0 },
+        "duration": { "type": "number", "exclusiveMinimum": 0 },
+        "voice_id": { "type": "string" },
+        "lip_sync_mode": {
+          "type": "string",
+          "enum": ["auto", "enabled", "disabled"]
+        },
+        "emotion": { "type": "string" },
+        "subtitle": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "text": { "type": "string" }
+          }
+        },
+        "offscreen_direction": { "type": "string", "enum": ["left", "right", "back", "front"] }
+      }
+    },
+    "cameraShot": {
+      "type": "object",
+      "required": ["shot_id", "shot_type", "start_time", "duration"],
+      "additionalProperties": false,
+      "properties": {
+        "shot_id": { "type": "string", "minLength": 1 },
+        "shot_type": {
+          "type": "string",
+          "enum": [
+            "wide", "establishing", "medium", "close_up", "extreme_close_up",
+            "two_shot", "over_the_shoulder", "reaction", "tracking", "insert",
+            "follow", "dolly", "pan", "tilt"
+          ]
+        },
+        "target": { "type": ["string", "null"] },
+        "tracking_target": { "type": ["string", "null"] },
+        "position": { "$ref": "#/$defs/vec3" },
+        "rotation": { "$ref": "#/$defs/vec3" },
+        "direction": { "$ref": "#/$defs/vec3" },
+        "focal_length": { "type": "number", "exclusiveMinimum": 0 },
+        "field_of_view": { "type": "number", "exclusiveMinimum": 0, "maximum": 150 },
+        "start_time": { "type": "number", "minimum": 0 },
+        "duration": { "type": "number", "exclusiveMinimum": 0 },
+        "movement": { "type": "string", "enum": ["static", "dolly_in", "dolly_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "track", "follow"] },
+        "transition": { "type": "string", "enum": ["cut", "fade", "whip", "graffiti", "flash", "wipe"] },
+        "camera_anchor": { "type": ["string", "null"] }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "required": ["scene_id", "location_id", "duration"],
+      "additionalProperties": false,
+      "properties": {
+        "scene_id": { "type": "string", "minLength": 1 },
+        "location_id": { "type": "string", "minLength": 1 },
+        "duration": { "type": "number", "exclusiveMinimum": 0 },
+        "time_of_day": { "type": "string" },
+        "stage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": { "type": "array", "items": { "type": "string" } },
+            "interaction_stage": { "type": "array", "items": { "type": "string" } },
+            "foreground": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["character_id"],
+            "additionalProperties": false,
+            "properties": {
+              "character_id": { "type": "string", "minLength": 1 },
+              "anchor_id": { "type": "string" },
+              "transform": { "$ref": "#/$defs/transform" },
+              "emotion": { "type": "string" },
+              "offscreen": { "type": "boolean" },
+              "props": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "props": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["prop_id"],
+            "additionalProperties": false,
+            "properties": {
+              "prop_id": { "type": "string", "minLength": 1 },
+              "anchor_id": { "type": "string" },
+              "owner_id": { "type": ["string", "null"] },
+              "transform": { "$ref": "#/$defs/transform" },
+              "layer_role": { "type": "string", "enum": ["background", "interaction_stage", "foreground"] },
+              "state": { "type": "object" }
+            }
+          }
+        },
+        "animals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["animal_id"],
+            "additionalProperties": false,
+            "properties": {
+              "animal_id": { "type": "string", "minLength": 1 },
+              "anchor_id": { "type": "string" },
+              "transform": { "$ref": "#/$defs/transform" },
+              "behavior": { "type": "string" }
+            }
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["event_id", "type", "start_time"],
+            "additionalProperties": true,
+            "properties": {
+              "event_id": { "type": "string", "minLength": 1 },
+              "type": { "type": "string", "minLength": 1 },
+              "start_time": { "type": "number", "minimum": 0 },
+              "duration": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sceneAction" }
+        },
+        "dialogue": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sceneDialogue" }
+        },
+        "camera": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shots": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/cameraShot" }
+            }
+          }
+        },
+        "transition": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "in": { "type": "string", "enum": ["cut", "fade", "whip", "graffiti", "flash", "wipe"] },
+            "out": { "type": "string", "enum": ["cut", "fade", "whip", "graffiti", "flash", "wipe"] },
+            "duration": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    }
+  }
+}

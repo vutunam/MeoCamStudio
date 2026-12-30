@@ -1,0 +1,270 @@
+{
+  "schema_version": "2.0.0",
+  "episode_id": "kpb_p7_depth_test",
+  "series_id": "khu_pho_bo",
+  "title": "Vertical Slice P7 — Shared Multi-Actor Depth & CPU Renderer Optimization",
+  "metadata": {
+    "description": "Fixture chuẩn P7: 3 nhân vật (Bo, Chú Tư, Cô Tạp Hóa), 1 động vật (Chó Mực), 5 dynamic props trước/sau nhân vật, Quán Bo đầy đủ để kiểm thử Shared Multi-Actor Depth Buffer và render liên tục 240 frames.",
+    "language": "vi",
+    "duration": 22.0,
+    "fps": 12,
+    "resolution": { "width": 1080, "height": 1920 },
+    "seed": 7001,
+    "quality_profile": "preview",
+    "style": "doi_thuong"
+  },
+  "world": {
+    "world_id": "bo_neighborhood",
+    "initial_location": "quan_bo_p7",
+    "time_of_day": "morning",
+    "weather": "sunny",
+    "locations": [
+      {
+        "location_id": "quan_bo_p7",
+        "name": "Quán bánh mì & trà đá của Bo",
+        "outdoor": true,
+        "fallback_location_id": "quan_tra_da",
+        "transform": { "position": { "x": 0, "y": 0, "z": 0 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } },
+        "dimensions": { "width": 16, "height": 8, "depth": 18 }
+      }
+    ]
+  },
+  "assets": {
+    "characters": [
+      {
+        "character_id": "bo_sinh_vien",
+        "name": "Bo",
+        "generator_id": "procedural_humanoid_anime_v1",
+        "generator_version": "1.0.0",
+        "outfit_id": "bo_work",
+        "dimensions": { "width": 0.56, "height": 1.72, "depth": 0.36 },
+        "voice": { "voice_id": "Quốc Tuấn", "narrator_voice_id": "Quốc Tuấn" },
+        "default_transform": { "position": { "x": 0.15, "y": 0, "z": 2.15 }, "rotation": { "x": 0, "y": 3.1416, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "character_id": "chu_xe_om",
+        "name": "Chú Tư",
+        "generator_id": "procedural_humanoid_anime_v1",
+        "generator_version": "1.0.0",
+        "outfit_id": "xe_om_work",
+        "dimensions": { "width": 0.58, "height": 1.76, "depth": 0.38 },
+        "voice": { "voice_id": "Xuân Vĩnh" },
+        "default_transform": { "position": { "x": 0.30, "y": 0, "z": 3.25 }, "rotation": { "x": 0, "y": 3.1416, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "character_id": "co_tap_hoa",
+        "name": "Cô Tạp Hóa",
+        "generator_id": "procedural_humanoid_anime_v1",
+        "generator_version": "1.0.0",
+        "outfit_id": "default",
+        "dimensions": { "width": 0.54, "height": 1.64, "depth": 0.36 },
+        "voice": { "voice_id": "Hồng Nhung" },
+        "default_transform": { "position": { "x": -0.78, "y": 0, "z": 2.85 }, "rotation": { "x": 0, "y": 2.65, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      }
+    ],
+    "animals": [
+      {
+        "animal_id": "cho_muc",
+        "name": "Chó Mực",
+        "species": "dog",
+        "generator_id": "procedural_dog_v1",
+        "generator_version": "1.0.0",
+        "appearance": { "fur_color": "#3a2922", "secondary_color": "#c58a45", "collar_color": "#d9382c", "ear_shape": "floppy", "scale": 1.0 },
+        "scale": 1.0,
+        "animation_profile": { "default": "walk" },
+        "behavior": { "default": "walk" },
+        "default_transform": { "position": { "x": -1.65, "y": 0, "z": 1.65 }, "rotation": { "x": 0, "y": 1.57, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      }
+    ],
+    "props": [
+      {
+        "prop_id": "quay_banh_mi",
+        "name": "Quầy bánh mì của Bo",
+        "generator_id": "procedural_banhmi_cart_v1",
+        "generator_version": "1.0.0",
+        "type": "food_cart",
+        "transform": { "position": { "x": -0.05, "y": 0, "z": 2.75 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "prop_id": "thot_banh",
+        "name": "Thớt làm bánh mì",
+        "generator_id": "procedural_cutting_board_knife_v1",
+        "generator_version": "1.0.0",
+        "type": "kitchen_tool",
+        "transform": { "position": { "x": 0.14, "y": 0.89, "z": 2.75 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "prop_id": "banh_mi_sau",
+        "name": "Ổ bánh mì sau Bo",
+        "generator_id": "procedural_banhmi_v1",
+        "generator_version": "1.0.0",
+        "type": "food",
+        "geometry_spec": { "state": "stuffed" },
+        "transform": { "position": { "x": 0.15, "y": 0.96, "z": 2.75 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "prop_id": "banh_mi_truoc",
+        "name": "Ổ bánh mì trước Bo",
+        "generator_id": "procedural_banhmi_v1",
+        "generator_version": "1.0.0",
+        "type": "food",
+        "geometry_spec": { "state": "wrapped" },
+        "transform": { "position": { "x": 0.15, "y": 0.98, "z": 1.45 }, "rotation": { "x": 0, "y": 0.3, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "prop_id": "coc_tra_1",
+        "name": "Cốc trà đá trên quầy",
+        "generator_id": "procedural_iced_tea_glass_v1",
+        "generator_version": "1.0.0",
+        "type": "drink",
+        "geometry_spec": { "fill_ratio": 0.75 },
+        "transform": { "position": { "x": 0.45, "y": 0.92, "z": 2.65 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "prop_id": "binh_tra_1",
+        "name": "Bình trà trên quầy",
+        "generator_id": "procedural_tea_pitcher_v1",
+        "generator_version": "1.0.0",
+        "type": "drink",
+        "transform": { "position": { "x": -0.25, "y": 0.92, "z": 2.65 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      },
+      {
+        "prop_id": "to_tien_1",
+        "name": "Tờ tiền giao dịch",
+        "generator_id": "procedural_banknote_v1",
+        "generator_version": "1.0.0",
+        "type": "money",
+        "transform": { "position": { "x": 0.55, "y": 1.02, "z": 2.35 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+      }
+    ],
+    "environments": [
+      {
+        "environment_id": "quan_bo_env_p7",
+        "location_id": "quan_bo_p7",
+        "generator_id": "procedural_street_road_v1",
+        "generator_version": "1.0.0"
+      }
+    ]
+  },
+  "cast": [
+    { "character_id": "bo_sinh_vien", "role": "protagonist" },
+    { "character_id": "chu_xe_om", "role": "supporting" },
+    { "character_id": "co_tap_hoa", "role": "supporting" }
+  ],
+  "scenes": [
+    {
+      "scene_id": "scene_p7_depth_and_perf",
+      "location_id": "quan_bo_p7",
+      "time_of_day": "morning",
+      "duration": 22.0,
+      "actors": [
+        {
+          "character_id": "bo_sinh_vien",
+          "transform": { "position": { "x": 0.15, "y": 0.0, "z": 2.15 }, "rotation": { "x": 0, "y": 3.1416, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } },
+          "emotion": "happy"
+        },
+        {
+          "character_id": "chu_xe_om",
+          "transform": { "position": { "x": 0.30, "y": 0.0, "z": 3.25 }, "rotation": { "x": 0, "y": 3.1416, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } },
+          "emotion": "neutral"
+        },
+        {
+          "character_id": "co_tap_hoa",
+          "transform": { "position": { "x": -0.78, "y": 0.0, "z": 2.85 }, "rotation": { "x": 0, "y": 2.65, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } },
+          "emotion": "smile"
+        }
+      ],
+      "animals": [
+        {
+          "animal_id": "cho_muc",
+          "behavior": "walk",
+          "transform": { "position": { "x": -1.65, "y": 0.0, "z": 1.65 }, "rotation": { "x": 0, "y": 1.57, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } }
+        }
+      ],
+      "props": [
+        { "prop_id": "quay_banh_mi", "transform": { "position": { "x": -0.05, "y": 0, "z": 2.75 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } } },
+        { "prop_id": "thot_banh", "transform": { "position": { "x": 0.14, "y": 0.89, "z": 2.75 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } } },
+        { "prop_id": "banh_mi_sau", "transform": { "position": { "x": 0.15, "y": 0.96, "z": 2.75 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } } },
+        { "prop_id": "banh_mi_truoc", "transform": { "position": { "x": 0.15, "y": 0.98, "z": 1.45 }, "rotation": { "x": 0, "y": 0.3, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } } },
+        { "prop_id": "coc_tra_1", "transform": { "position": { "x": 0.45, "y": 0.92, "z": 2.65 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } } },
+        { "prop_id": "binh_tra_1", "transform": { "position": { "x": -0.25, "y": 0.92, "z": 2.65 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } } },
+        { "prop_id": "to_tien_1", "transform": { "position": { "x": 0.55, "y": 1.02, "z": 2.35 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 1, "y": 1, "z": 1 } } }
+      ],
+      "actions": [
+        {
+          "action_id": "dog_walk_across",
+          "actor_id": "cho_muc",
+          "action_type": "walk",
+          "start_time": 0.5,
+          "duration": 9.0,
+          "parameters": { "to": { "x": 1.75, "y": 0.0, "z": 1.65 } }
+        },
+        {
+          "action_id": "bo_pick_front_bread",
+          "actor_id": "bo_sinh_vien",
+          "action_type": "pick_up",
+          "target_id": "banh_mi_truoc",
+          "start_time": 3.0,
+          "duration": 2.5,
+          "parameters": { "hand": "right" }
+        },
+        {
+          "action_id": "bo_handover_co",
+          "actor_id": "bo_sinh_vien",
+          "action_type": "handover",
+          "target_id": "banh_mi_truoc",
+          "receiver_id": "co_tap_hoa",
+          "start_time": 6.5,
+          "duration": 3.5,
+          "parameters": { "hand": "right" }
+        },
+        {
+          "action_id": "chu_wave",
+          "actor_id": "chu_xe_om",
+          "action_type": "wave",
+          "start_time": 2.0,
+          "duration": 4.0,
+          "parameters": { "hand": "right" }
+        },
+        {
+          "action_id": "dog_walk_back",
+          "actor_id": "cho_muc",
+          "action_type": "walk",
+          "start_time": 11.0,
+          "duration": 8.0,
+          "parameters": { "to": { "x": -1.4, "y": 0.0, "z": 1.75 } }
+        }
+      ],
+      "dialogue": [
+        {
+          "dialogue_id": "dl_p7_1",
+          "type": "direct_dialogue",
+          "speaker_id": "bo_sinh_vien",
+          "start_time": 1.0,
+          "duration": 3.0,
+          "text": "Bánh mì nóng giòn đây cô ơi!"
+        },
+        {
+          "dialogue_id": "dl_p7_2",
+          "type": "direct_dialogue",
+          "speaker_id": "co_tap_hoa",
+          "start_time": 7.0,
+          "duration": 3.0,
+          "text": "Cảm ơn Bo nhé, nhìn ngon quá!"
+        }
+      ],
+      "camera": {
+        "default_shot": "medium",
+        "transition_duration": 0.45,
+        "shots": [
+          { "id": "p7_s1_front", "type": "wide", "start": 0.0, "end": 4.0, "target": "scene", "focal_length": 28 },
+          { "id": "p7_s2_ots", "type": "over_the_shoulder", "start": 4.0, "end": 8.0, "target": "chu_xe_om", "secondary_target": "bo_sinh_vien", "ots_side": "left", "focal_length": 36 },
+          { "id": "p7_s3_two", "type": "two_shot", "start": 8.0, "end": 12.0, "target": "bo_sinh_vien", "secondary_target": "co_tap_hoa", "focal_length": 32 },
+          { "id": "p7_s4_track", "type": "tracking", "start": 12.0, "end": 16.0, "target": "cho_muc", "tracking_target": "cho_muc", "focal_length": 36 },
+          { "id": "p7_s5_pan", "type": "pan", "start": 16.0, "end": 19.0, "target": "bo_sinh_vien", "movement": "pan_right", "pan_angle": 0.65, "focal_length": 32 },
+          { "id": "p7_s6_tilt", "type": "tilt", "start": 19.0, "end": 22.0, "target": "bo_sinh_vien", "movement": "tilt_up", "tilt_angle": 0.45, "focal_length": 34 }
+        ]
+      }
+    }
+  ]
+}

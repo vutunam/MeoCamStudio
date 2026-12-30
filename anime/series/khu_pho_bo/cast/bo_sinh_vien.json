@@ -1,0 +1,76 @@
+{
+  "identity": {
+    "character_id": "bo_sinh_vien",
+    "generator_id": "procedural_humanoid_anime_v1",
+    "generator_version": "1.0.0",
+    "name": "Bo",
+    "series_id": "khu_pho_bo",
+    "character_revision": "1.0.0",
+    "random_seed": 1001
+  },
+  "body": {
+    "gender_presentation": "male",
+    "age_appearance": "young_adult",
+    "height": 1.72,
+    "body_shape": "lean_athletic",
+    "belly": 0,
+    "head_ratio": 1.0,
+    "torso_ratio": 1.0,
+    "shoulder_width": 1.0
+  },
+  "face": {
+    "skin_tone": "#fac299",
+    "eye_shape": "round",
+    "eye_color": "#4e281a",
+    "eye_highlight": "#d48844",
+    "eyebrow_shape": "friendly",
+    "facial_details": { "glasses": false, "beard_length": 0 }
+  },
+  "hair": {
+    "hairstyle_id": "two_block",
+    "color": "#261c24",
+    "length": "short_medium",
+    "volume": 1.0,
+    "bangs": "soft_parted"
+  },
+  "default_outfit": "bo_work",
+  "outfits": {
+    "bo_casual": {
+      "label": "Trang phục sinh viên đời thường",
+      "upper_body": { "type": "tshirt", "color": "#f5f2e6", "collar_color": "#296bdb", "long_sleeves": false },
+      "lower_body": { "type": "pants", "color": "#33549e" },
+      "shoes": { "type": "sneakers", "color": "#e24838" },
+      "apron": { "enabled": false },
+      "accessories": []
+    },
+    "bo_work": {
+      "label": "Trang phục bán bánh mì có tạp dề",
+      "upper_body": { "type": "tshirt", "color": "#f5f2e6", "collar_color": "#296bdb", "long_sleeves": false },
+      "lower_body": { "type": "pants", "color": "#33549e" },
+      "shoes": { "type": "sneakers", "color": "#e24838" },
+      "apron": { "enabled": true, "color": "#2b6078" },
+      "accessories": []
+    },
+    "bo_rain": {
+      "label": "Trang phục ngày mưa",
+      "upper_body": { "type": "hoodie", "color": "#3b82b8", "collar_color": "#265a82", "long_sleeves": true },
+      "lower_body": { "type": "pants", "color": "#2a3448" },
+      "shoes": { "type": "sneakers", "color": "#3a3e4c" },
+      "apron": { "enabled": false },
+      "accessories": []
+    }
+  },
+  "animation_profile": {
+    "idle": "energetic_student",
+    "walk": "brisk",
+    "run": "agile",
+    "talk": "expressive",
+    "work_gestures": ["clean_table", "hold_banhmi", "hold_glass", "handover"]
+  },
+  "voice": {
+    "voice_id": "Quốc Tuấn",
+    "narrator_voice_id": "Quốc Tuấn",
+    "speaking_style": "friendly_storyteller",
+    "pitch": 1.02
+  }
+}

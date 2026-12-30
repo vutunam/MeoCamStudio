@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-12-30T07:18:26.641Z",
+  "resolution": "540x960",
+  "comparison": [
+    {
+      "action_id": "bo_place_board",
+      "t": 2.868,
+      "stepDistance": 0.1407,
+      "stepDuration": 0.476,
+      "ikErrorBefore": 0.0499,
+      "ikErrorAfter": 0,
+      "reachableAfter": true,
+      "status": "CONTACT_OK"
+    },
+    {
+      "action_id": "bo_pick_pitcher",
+      "t": 7.756,
+      "stepDistance": 0.3405,
+      "stepDuration": 0.476,
+      "ikErrorBefore": 0.0538,
+      "ikErrorAfter": 0,
+      "reachableAfter": true,
+      "status": "CONTACT_OK"
+    },
+    {
+      "action_id": "bo_serve_chu",
+      "t": 14.544,
+      "stepDistance": 0,
+      "stepDuration": 0,
+      "ikErrorBefore": 0,
+      "ikErrorAfter": 0.0001,
+      "reachableAfter": true,
+      "status": "CONTACT_OK"
+    }
+  ],
+  "finalEpisodeMicroMetrics": {
+    "microLocomotionCount": 6,
+    "microLocomotionDistance": 3.3186,
+    "microLocomotionDuration": 2.992,
+    "ikContactErrorBefore": 0.6206,
+    "ikContactErrorAfter": 0,
+    "unreachableCount": 0,
+    "blockedApproachCount": 0,
+    "footGroundError": 0
+  },
+  "video": {
+    "file": "p5_2_micro_locomotion_preview.mp4",
+    "resolution": "540x960",
+    "fps": 12,
+    "durationSec": 10,
+    "actualRenderedFrames": 120,
+    "totalRenderWallSec": 1862.65,
+    "avgRenderMs": 1519.35,
+    "bytes": 473953
+  },
+  "shots": [
+    {
+      "file": "01_truoc_khi_buoc.png",
+      "t": 7,
+      "bytes": 383349,
+      "sha256": "3432f8871905",
+      "renderMs": 28240.7,
+      "fallbackCount": 0
+    },
+    {
+      "file": "02_dang_buoc.png",
+      "t": 7.22,
+      "bytes": 377141,
+      "sha256": "af317fdad438",
+      "renderMs": 74.3,
+      "fallbackCount": 0
+    },
+    {
+      "file": "03_sau_khi_buoc.png",
+      "t": 7.48,
+      "bytes": 383535,
+      "sha256": "7dcd8d0657d8",
+      "renderMs": 2081.9,
+      "fallbackCount": 0
+    },
+    {
+      "file": "04_bo_dat_banh.png",
+      "t": 2.868,
+      "bytes": 385567,
+      "sha256": "9b7858bfc5d4",
+      "renderMs": 1267.1,
+      "fallbackCount": 0
+    },
+    {
+      "file": "05_bo_cam_binh_tra.png",
+      "t": 7.756,
+      "bytes": 383384,
+      "sha256": "718e685dbe56",
+      "renderMs": 1194.8,
+      "fallbackCount": 0
+    },
+    {
+      "file": "06_bo_trao_banh.png",
+      "t": 14.544,
+      "bytes": 400656,
+      "sha256": "87b6af2103f1",
+      "renderMs": 1184.7,
+      "fallbackCount": 0
+    }
+  ]
+}

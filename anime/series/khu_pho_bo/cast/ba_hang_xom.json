@@ -1,0 +1,52 @@
+{
+  "identity": {
+    "character_id": "ba_hang_xom",
+    "generator_id": "procedural_humanoid_anime_v1",
+    "generator_version": "1.0.0",
+    "name": "Bà Tám Hàng Xóm",
+    "series_id": "khu_pho_bo",
+    "character_revision": "1.0.0",
+    "random_seed": 1004
+  },
+  "body": {
+    "gender_presentation": "female",
+    "age_appearance": "senior",
+    "height": 1.54,
+    "body_shape": "petite",
+    "belly": 0.05
+  },
+  "face": {
+    "skin_tone": "#ebb68e",
+    "eye_shape": "gentle",
+    "eye_color": "#362826",
+    "eye_highlight": "#8c7066",
+    "facial_details": { "glasses": true, "beard_length": 0 }
+  },
+  "hair": {
+    "hairstyle_id": "bun",
+    "color": "#d4d4de",
+    "length": "medium",
+    "volume": 0.9
+  },
+  "default_outfit": "home_traditional",
+  "outfits": {
+    "home_traditional": {
+      "label": "Áo bà ba tím & quần đen",
+      "upper_body": { "type": "traditional", "color": "#8a6298", "collar_color": "#644472", "long_sleeves": true },
+      "lower_body": { "type": "pants", "color": "#2c2a3a" },
+      "shoes": { "type": "sandals", "color": "#4e403c" },
+      "apron": { "enabled": false },
+      "accessories": [{ "type": "glasses" }]
+    }
+  },
+  "animation_profile": {
+    "idle": "gentle_elder",
+    "walk": "slow",
+    "talk": "chatty"
+  },
+  "voice": {
+    "voice_id": "Đoan Trang",
+    "speaking_style": "warm_nosy_neighbor",
+    "pitch": 0.96
+  }
+}

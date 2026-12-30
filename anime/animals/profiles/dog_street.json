@@ -1,0 +1,30 @@
+{
+  "animal_id": "cho_muc",
+  "name": "Chó Mực",
+  "species": "dog",
+  "generator_id": "procedural_dog_v1",
+  "generator_version": "1.0.0",
+  "seed": 4001,
+  "animation_profile": "street_dog",
+  "default_behavior": "idle",
+  "appearance": {
+    "fur_color": "#3a2922",
+    "secondary_color": "#c58a45",
+    "collar_color": "#d9382c",
+    "ear_shape": "floppy",
+    "pattern": "bicolor",
+    "body_length": 0.62,
+    "body_height": 0.40,
+    "head_size": 1.02,
+    "muzzle_length": 1.05,
+    "tail_length": 1.05,
+    "leg_length": 0.34,
+    "eye_color": "#1a141c",
+    "scale": 1.0
+  },
+  "transform": {
+    "position": { "x": 0.0, "y": 0.0, "z": 2.0 },
+    "rotation": { "x": 0.0, "y": 0.0, "z": 0.0 },
+    "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }
+  }
+}

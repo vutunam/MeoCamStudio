@@ -7,8 +7,13 @@ on:
         description: "Mã tập phim (vd: meo_cam_01)"
         required: true
       job:
-        description: "Nội dung JSON: {script, nhac, giong_ke (mặc định: Adam bựa), che}"
-        required: true
+        description: "Nội dung JSON: Episode JSON V2 hoặc Legacy {script, nhac, giong_ke, che} (bỏ trống nếu dùng episode_file)"
+        required: false
+        default: ""
+      episode_file:
+        description: "Đường dẫn file Episode JSON V2 trong repo (vd: episodes/khu_pho_bo/vertical_slice_p6_camera.json)"
+        required: false
+        default: ""
       quality_profile:
         description: "Hồ sơ chất lượng render (preview | production | ultra)"
         required: false
@@ -31,6 +36,8 @@ env:
   GIT_HTTP_LOW_SPEED_TIME: 20
   QUALITY_PROFILE: ${{ inputs.quality_profile || 'production' }}
   JOB_ID: ${{ inputs.job_id }}
+  GALLIUM_DRIVER: llvmpipe
+  NODE_OPTIONS: "--max-old-space-size=4096"
 
 jobs:
   giong:
@@ -40,6 +47,21 @@ jobs:
       viec: ${{ steps.viec.outputs.viec }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: P8 Preflight — Episode JSON V2 & Generator Compatibility Gate
+        env:
+          JOB: ${{ inputs.job }}
+          EPISODE_FILE: ${{ inputs.episode_file }}
+        run: |
+          if [ -n "$EPISODE_FILE" ]; then
+            cp "$EPISODE_FILE" job.json
+          else
+            printf '%s' "$JOB" > job.json
+          fi
+          mkdir -p tam
+          node anime/kiem_tra_v2_ci.mjs job.json --out tam/preflight_v2.json
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -75,14 +97,11 @@ jobs:
           ~/venv/bin/pip install --no-cache-dir vieneu==3.8.7 tokenizers==0.22.2 huggingface-hub==1.33.0 --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Kiem dinh kich ban som (fail-early)
         env:
-          JOB: ${{ inputs.job }}
           BO_VE: egl
         run: |
-          printf '%s' "$JOB" > job.json
           ~/venv/bin/python -u anime/lam_phim.py --kiem-dinh job.json tam
       - name: Doc loi, can chinh tu va tao manifest
         env:
-          JOB: ${{ inputs.job }}
           SO_LUOT: "2"
           BO_VE: egl
         run: |
@@ -137,6 +156,11 @@ jobs:
         with:
           path: ~/venv
           key: kc-venv-${{ runner.os }}-py312-${{ hashFiles('ke_chuyen/requirements.txt') }}-v2
+      - name: Nho Playwright browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: kc-pw-${{ runner.os }}-py312-${{ hashFiles('ke_chuyen/requirements.txt') }}-v2
       - id: may
         run: echo "ban=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Nho goi he thong
@@ -176,6 +200,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: P8 Preflight — Episode JSON V2 & Generator Compatibility Gate
+        env:
+          JOB: ${{ inputs.job }}
+          EPISODE_FILE: ${{ inputs.episode_file }}
+        run: |
+          if [ -n "$EPISODE_FILE" ]; then
+            cp "$EPISODE_FILE" job.json
+          else
+            printf '%s' "$JOB" > job.json
+          fi
+          mkdir -p tam
+          node anime/kiem_tra_v2_ci.mjs job.json --out tam/preflight_v2.json
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

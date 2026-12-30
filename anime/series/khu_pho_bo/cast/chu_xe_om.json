@@ -1,0 +1,65 @@
+{
+  "identity": {
+    "character_id": "chu_xe_om",
+    "generator_id": "procedural_humanoid_anime_v1",
+    "generator_version": "1.0.0",
+    "name": "Chú Tư",
+    "series_id": "khu_pho_bo",
+    "character_revision": "1.0.0",
+    "random_seed": 1002
+  },
+  "body": {
+    "gender_presentation": "male",
+    "age_appearance": "middle_aged",
+    "height": 1.76,
+    "body_shape": "stocky",
+    "belly": 0.11,
+    "head_ratio": 1.0,
+    "torso_ratio": 1.05,
+    "shoulder_width": 1.08
+  },
+  "face": {
+    "skin_tone": "#e3a97d",
+    "eye_shape": "sharp",
+    "eye_color": "#2c1e1a",
+    "eye_highlight": "#9a6638",
+    "eyebrow_shape": "thick",
+    "facial_details": { "glasses": false, "mustache_color": "#382f36", "beard_length": 0 }
+  },
+  "hair": {
+    "hairstyle_id": "side_part",
+    "color": "#453e46",
+    "length": "short",
+    "volume": 0.9
+  },
+  "default_outfit": "xe_om_work",
+  "outfits": {
+    "xe_om_work": {
+      "label": "Áo khoác xe ôm xanh lá & mũ bảo hiểm",
+      "upper_body": { "type": "jacket", "color": "#188240", "collar_color": "#0e5228", "long_sleeves": true },
+      "lower_body": { "type": "pants", "color": "#2b2c34" },
+      "shoes": { "type": "sandals", "color": "#45424c" },
+      "apron": { "enabled": false },
+      "accessories": [{ "slot": "head", "mu_id": "bao_hiem", "color": "#16a34a" }]
+    },
+    "xe_om_casual": {
+      "label": "Áo sơ mi kẻ ca-rô đời thường",
+      "upper_body": { "type": "plaid", "color": "#5f88b0", "collar_color": "#3a5a7a", "long_sleeves": false },
+      "lower_body": { "type": "pants", "color": "#464a54" },
+      "shoes": { "type": "sandals", "color": "#45424c" },
+      "apron": { "enabled": false },
+      "accessories": []
+    }
+  },
+  "animation_profile": {
+    "idle": "relaxed_veteran",
+    "walk": "steady",
+    "run": "heavy_jog",
+    "talk": "jovial"
+  },
+  "voice": {
+    "voice_id": "Xuân Vĩnh",
+    "speaking_style": "warm_humorous",
+    "pitch": 0.95
+  }
+}

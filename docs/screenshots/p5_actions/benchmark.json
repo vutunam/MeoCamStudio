@@ -1,0 +1,158 @@
+{
+  "generatedAt": "2026-12-30T05:04:11.925Z",
+  "renderer": "WebGL2 (Headless Chrome SwiftShader)",
+  "resolution": "1080x1920 (screenshots), 540x960 (preview MP4)",
+  "video": {
+    "file": "p5_ban_hang_preview.mp4",
+    "durationSec": 22,
+    "renderedKeyframes": 22,
+    "bytes": 377508
+  },
+  "determinism": {
+    "identicalDataUrl": true
+  },
+  "metrics": {
+    "avgActionEvalMs": 0.24,
+    "avgObjectStateMs": 0.2,
+    "avgTransformMs": 0,
+    "avgRenderMs": 3992.48,
+    "avgVboUploads": 5
+  },
+  "shots": [
+    {
+      "file": "01_bo_lay_banh.png",
+      "t": 1.45,
+      "bytes": 1040531,
+      "sha256": "8485a40eda28",
+      "actionEvalMs": 1.8,
+      "renderMs": 80255.4,
+      "vboUploads": 5,
+      "owners": {
+        "banh_mi_1": "bo_sinh_vien",
+        "binh_tra_1": null,
+        "coc_tra_1": null,
+        "to_tien_1": null
+      }
+    },
+    {
+      "file": "02_banh_tren_thot.png",
+      "t": 4.3,
+      "bytes": 1042645,
+      "sha256": "ef18deaa1f80",
+      "actionEvalMs": 1,
+      "renderMs": 112.6,
+      "vboUploads": 5,
+      "owners": {
+        "banh_mi_1": null,
+        "binh_tra_1": null,
+        "coc_tra_1": null,
+        "to_tien_1": null
+      }
+    },
+    {
+      "file": "03_bo_cam_binh_tra.png",
+      "t": 7.95,
+      "bytes": 1045331,
+      "sha256": "2f518d8b6c80",
+      "actionEvalMs": 0.7,
+      "renderMs": 4870.6,
+      "vboUploads": 5,
+      "owners": {
+        "banh_mi_1": null,
+        "binh_tra_1": "bo_sinh_vien",
+        "coc_tra_1": "bo_sinh_vien",
+        "to_tien_1": null
+      }
+    },
+    {
+      "file": "04_rot_tra.png",
+      "t": 9.4,
+      "bytes": 1043152,
+      "sha256": "d32139c788f8",
+      "actionEvalMs": 0.6,
+      "renderMs": 4704.3,
+      "vboUploads": 5,
+      "owners": {
+        "banh_mi_1": null,
+        "binh_tra_1": "bo_sinh_vien",
+        "coc_tra_1": "bo_sinh_vien",
+        "to_tien_1": null
+      }
+    },
+    {
+      "file": "05_bo_trao_banh.png",
+      "t": 14.3,
+      "bytes": 1102118,
+      "sha256": "4225528b87b7",
+      "actionEvalMs": 0.9,
+      "renderMs": 5438,
+      "vboUploads": 5,
+      "owners": {
+        "banh_mi_1": "bo_sinh_vien",
+        "binh_tra_1": null,
+        "coc_tra_1": null,
+        "to_tien_1": null
+      }
+    },
+    {
+      "file": "06_chu_nhan_banh.png",
+      "t": 15.1,
+      "bytes": 1098501,
+      "sha256": "52aa81acbe9a",
+      "actionEvalMs": 0.8,
+      "renderMs": 3246.7,
+      "vboUploads": 5,
+      "owners": {
+        "banh_mi_1": "chu_xe_om",
+        "binh_tra_1": null,
+        "coc_tra_1": null,
+        "to_tien_1": null
+      }
+    },
+    {
+      "file": "07_chu_trao_tien.png",
+      "t": 17.85,
+      "bytes": 1081725,
+      "sha256": "0c1db02a0036",
+      "actionEvalMs": 0.7,
+      "renderMs": 4540.3,
+      "vboUploads": 5,
+      "owners": {
+        "banh_mi_1": "chu_xe_om",
+        "binh_tra_1": null,
+        "coc_tra_1": null,
+        "to_tien_1": "chu_xe_om"
+      }
+    },
+    {
+      "file": "08_bo_cat_tien.png",
+      "t": 20.4,
+      "bytes": 1073508,
+      "sha256": "f38af6bbaa7f",
+      "actionEvalMs": 0.4,
+      "renderMs": 353.6,
+      "vboUploads": 5,
+      "owners": {
+        "banh_mi_1": "chu_xe_om",
+        "binh_tra_1": null,
+        "coc_tra_1": null,
+        "to_tien_1": null
+      }
+    },
+    {
+      "file": "09_cho_muc_ngui.png",
+      "t": 16.5,
+      "bytes": 1063329,
+      "sha256": "067f8474933e",
+      "actionEvalMs": 0.2,
+      "renderMs": 106.5,
+      "vboUploads": 5,
+      "owners": {
+        "banh_mi_1": "chu_xe_om",
+        "binh_tra_1": null,
+        "coc_tra_1": null,
+        "to_tien_1": "chu_xe_om"
+      }
+    }
+  ]
+}

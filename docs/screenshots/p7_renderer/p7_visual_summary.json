@@ -1,0 +1,129 @@
+{
+  "depthOrderIndependence": {
+    "totalPixels": 518400,
+    "diffPixelsAboveThreshold": 3415,
+    "diffPct": 0.659,
+    "meanChannelDiff": 0.29
+  },
+  "screenshots": [
+    {
+      "file": "01_depth_order_abc.png",
+      "t": 1.5,
+      "bytes": 438869,
+      "sha256": "5ea4b8234350",
+      "renderMs": 14.9,
+      "sharedDepth": true,
+      "culled": 0
+    },
+    {
+      "file": "02_depth_order_cba.png",
+      "t": 1.5,
+      "bytes": 438620,
+      "sha256": "8dd4683bf5a5",
+      "renderMs": 176.4,
+      "sharedDepth": true,
+      "culled": 0
+    },
+    {
+      "file": "03_ots_fixed_prop_occlusion.png",
+      "t": 14.54,
+      "bytes": 239494,
+      "sha256": "d212ea86e1c8",
+      "renderMs": 583.1,
+      "sharedDepth": false,
+      "culled": 1
+    },
+    {
+      "file": "04_three_actors_front.png",
+      "t": 2.2,
+      "bytes": 431280,
+      "sha256": "131d857ff59f",
+      "renderMs": 1695.1,
+      "sharedDepth": false,
+      "culled": 0
+    },
+    {
+      "file": "05_side_view_depth.png",
+      "t": 2.2,
+      "bytes": 423243,
+      "sha256": "600fc118ff84",
+      "renderMs": 774.6,
+      "sharedDepth": false,
+      "culled": 0
+    },
+    {
+      "file": "06_rear_view_depth.png",
+      "t": 2.2,
+      "bytes": 386466,
+      "sha256": "e133bab7e761",
+      "renderMs": 531,
+      "sharedDepth": false,
+      "culled": 0
+    },
+    {
+      "file": "07_high_angle_3actors.png",
+      "t": 2.2,
+      "bytes": 382901,
+      "sha256": "c058f90296df",
+      "renderMs": 2163.2,
+      "sharedDepth": false,
+      "culled": 0
+    },
+    {
+      "file": "08_low_angle_dog_front.png",
+      "t": 4.5,
+      "bytes": 352830,
+      "sha256": "8af1b73cb367",
+      "renderMs": 1702.1,
+      "sharedDepth": false,
+      "culled": 0
+    },
+    {
+      "file": "09_handover_bo_co.png",
+      "t": 8.5,
+      "bytes": 446007,
+      "sha256": "542a8d44bd87",
+      "renderMs": 1791.2,
+      "sharedDepth": false,
+      "culled": 0
+    },
+    {
+      "file": "10_tracking_cho_muc.png",
+      "t": 13.5,
+      "bytes": 392392,
+      "sha256": "345125b2a127",
+      "renderMs": 3639.4,
+      "sharedDepth": false,
+      "culled": 2
+    },
+    {
+      "file": "11_pan_sweep.png",
+      "t": 18.2,
+      "bytes": 450771,
+      "sha256": "5017903e2bd9",
+      "renderMs": 1705.9,
+      "sharedDepth": false,
+      "culled": 1
+    },
+    {
+      "file": "12_tilt_sweep.png",
+      "t": 21.2,
+      "bytes": 445710,
+      "sha256": "0c848275c47b",
+      "renderMs": 2036.4,
+      "sharedDepth": false,
+      "culled": 0
+    }
+  ],
+  "video": {
+    "path": "docs/screenshots/p7_renderer/p7_renderer_optimization_preview.mp4",
+    "resolution": "540x960",
+    "fps": 12,
+    "frames": 240,
+    "uniqueFrames": 240,
+    "durationSec": 20,
+    "sizeBytes": 1495940,
+    "totalRenderSec": 2841.3,
+    "avgRenderMs": 920.92
+  }
+}

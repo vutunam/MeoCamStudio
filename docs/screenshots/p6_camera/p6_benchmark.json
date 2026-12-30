@@ -1,0 +1,122 @@
+{
+  "generatedAt": "2026-12-30T08:23:39.698Z",
+  "resolution": "540x960",
+  "video": {
+    "file": "p6_autonomous_camera_preview.mp4",
+    "resolution": "540x960",
+    "fps": 12,
+    "durationSec": 10,
+    "actualRenderedFrames": 120,
+    "totalRenderWallSec": 1576.74,
+    "bytes": 1134252
+  },
+  "cameraDiagnostics": {
+    "avgCameraEvalMs": 0.102,
+    "avgFramingMs": 0.069,
+    "avgTransitionMs": 0.022,
+    "avgTrackedObjects": 1.033,
+    "totalSafeAreaViolations": 0,
+    "totalSubjectClipping": 0,
+    "totalContinuityViolations": 0,
+    "totalFallbacks": 0,
+    "avgRenderMs": 1236.307
+  },
+  "shots": [
+    {
+      "file": "01_establishing.png",
+      "t": 0.8,
+      "shotType": "establishing",
+      "target": "scene",
+      "focalMm": 22,
+      "camPos": "0.29,1.61,-1.93",
+      "safeAreaOk": true,
+      "bytes": 441299,
+      "sha256": "6207e8c9262f",
+      "renderMs": 20964.5
+    },
+    {
+      "file": "02_medium.png",
+      "t": 3.2,
+      "shotType": "medium",
+      "target": "bo_sinh_vien",
+      "focalMm": 36,
+      "camPos": "0.19,1.28,0.13",
+      "safeAreaOk": true,
+      "bytes": 239603,
+      "sha256": "ecf870186e9b",
+      "renderMs": 1582
+    },
+    {
+      "file": "03_insert.png",
+      "t": 5.5,
+      "shotType": "insert",
+      "target": "banh_mi_1",
+      "focalMm": 72,
+      "camPos": "0.14,1.05,1.37",
+      "safeAreaOk": true,
+      "bytes": 174227,
+      "sha256": "8c7df19e67e4",
+      "renderMs": 6914.6
+    },
+    {
+      "file": "04_over_the_shoulder.png",
+      "t": 7.8,
+      "shotType": "over_the_shoulder",
+      "target": "bo_sinh_vien",
+      "focalMm": 44,
+      "camPos": "0.65,1.42,-0.45",
+      "safeAreaOk": true,
+      "bytes": 294278,
+      "sha256": "cb109e4caee6",
+      "renderMs": 646.4
+    },
+    {
+      "file": "05_reaction.png",
+      "t": 10.6,
+      "shotType": "reaction",
+      "target": "chu_xe_om",
+      "focalMm": 54,
+      "camPos": "0.89,1.44,0.45",
+      "safeAreaOk": true,
+      "bytes": 249079,
+      "sha256": "404d1e6d1dff",
+      "renderMs": 833.7
+    },
+    {
+      "file": "06_tracking.png",
+      "t": 12.8,
+      "shotType": "tracking",
+      "target": "cho_muc",
+      "focalMm": 38,
+      "camPos": "-1.07,0.55,-1.22",
+      "safeAreaOk": true,
+      "bytes": 344544,
+      "sha256": "0698cb56e0d1",
+      "renderMs": 502.6
+    },
+    {
+      "file": "07_two_shot.png",
+      "t": 14.54,
+      "shotType": "two_shot",
+      "target": "bo_sinh_vien",
+      "focalMm": 30,
+      "camPos": "0.38,1.32,-1.03",
+      "safeAreaOk": true,
+      "bytes": 400796,
+      "sha256": "6dac5ddcc1ab",
+      "renderMs": 340.3
+    },
+    {
+      "file": "08_close_up.png",
+      "t": 16.8,
+      "shotType": "close_up",
+      "target": "chu_xe_om",
+      "focalMm": 58,
+      "camPos": "0.72,1.44,0.70",
+      "safeAreaOk": true,
+      "bytes": 245085,
+      "sha256": "dea20f54adff",
+      "renderMs": 461.2
+    }
+  ]
+}

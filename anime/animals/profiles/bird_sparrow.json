@@ -1,0 +1,20 @@
+{
+  "animal_id": "chim_se",
+  "name": "Chim Sẻ",
+  "species": "bird",
+  "generator_id": "procedural_bird_v1",
+  "generator_version": "1.0.0",
+  "seed": 4004,
+  "animation_profile": "sparrow_bird",
+  "default_behavior": "perch",
+  "appearance": {
+    "fur_color": "#4a8fd0",
+    "secondary_color": "#f4f0e4",
+    "scale": 1.0
+  },
+  "transform": {
+    "position": { "x": 0.0, "y": 0.0, "z": 2.0 },
+    "rotation": { "x": 0.0, "y": 0.0, "z": 0.0 },
+    "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }
+  }
+}
